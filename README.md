@@ -10,9 +10,10 @@ This repository currently contains an initial shared foundation:
 
 - A NestJS API with a public liveness endpoint.
 - A minimal React frontend.
-- Separate package locks, local setup instructions, and one API test.
+- Separate package locks, local setup instructions, and API tests.
+- Tested authentication building blocks and a draft account schema for team review.
 
-**Authentication, permissions, bookings, a database, realtime updates, and administration are not implemented yet.** These will be developed by the team in focused branches.
+**Login and registration endpoints, protected routes, bookings, a database, realtime updates, and administration are not implemented yet.** The security components are not connected to HTTP routes or persistent storage; these features will be developed by the team in focused branches.
 
 ## Project structure
 
@@ -80,7 +81,16 @@ npm run build
 npm test
 ```
 
-The current API test starts a local HTTP server on an automatically chosen port, checks the liveness response, and verifies that an unknown route returns 404. It does not exercise authentication or a database because those features do not yet exist.
+The API tests include the liveness endpoint and the independent password, token,
+login, authorization and connection-ticket components. Tests that need account or
+ticket storage use fake stores; they do not verify a real database or full HTTP
+authentication flow.
+
+For the implementation status and team handoffs, see [password security](docs/password-security.md),
+[access tokens](docs/access-tokens.md), [login design](docs/login-design.md),
+[connection tickets](docs/connection-tickets.md), and the
+[account schema proposal](docs/proposals/account-schema.md). The accompanying SQL
+is a draft for review and must not be applied as a migration.
 
 ## Working together
 
