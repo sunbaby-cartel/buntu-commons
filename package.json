@@ -1,0 +1,18 @@
+{
+  "name": "buntu-commons",
+  "private": true,
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "install:api": "npm --prefix apps/api ci",
+    "install:web": "npm --prefix apps/web ci",
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "build": "npm run build:api && npm run build:web",
+    "test:api": "npm --prefix apps/api test",
+    "test": "npm run test:api"
+  }
+}
