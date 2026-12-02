@@ -20,11 +20,14 @@ logs, screenshots, or messages. The constructor can check encoding and length,
 but it cannot determine whether a secret was generated randomly. The application
 must eventually fail to start if its real configuration is absent or invalid.
 
-The caller must load the current account and compare its active status and
-authentication version on every protected request; it must check the current role
-separately. Signature verification alone does not implement revocation or access
-control. Key rotation, safe client storage, HTTPS and cross-service trust are
-deployment and integration decisions that still need agreement and tests.
+An authorization component now defines how to consult an account reader on each
+request, compare its active status and authentication version, and check its
+current role against an explicit list. Its tests use a fake reader; there is no
+database adapter or route guard yet. Database failures are allowed to propagate so
+the eventual HTTP layer can distinguish a service outage from invalid credentials.
+Signature verification alone does not implement revocation or access control.
+Key rotation, safe client storage, HTTPS and cross-service trust are deployment
+and integration decisions that still need agreement and tests.
 
 See [OWASP's JWT guidance](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html)
 for context on verification and token risks.
