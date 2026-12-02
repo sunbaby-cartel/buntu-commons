@@ -1,0 +1,15 @@
+# Login domain foundation
+
+The login component accepts an account reader and token signer as dependencies.
+It looks up the account, verifies its password hash, checks that it is active and
+issues a short-lived access token. Wrong passwords, missing accounts and inactive
+accounts receive the same domain result. Missing accounts still run a password
+hash verification against a randomly generated dummy hash to reduce one source
+of timing differences. This does not guarantee indistinguishable timing.
+
+Tests use an in-memory fake account reader; no login route or real account storage
+is connected. The eventual adapter must use exactly the same email normalization
+as registration, and the HTTP layer must return a generic credential error while
+handling database outages separately. The route must add request validation,
+rate limiting and safe logging before use. The user schema and error contract
+remain subject to team review.
