@@ -20,11 +20,14 @@ logs, screenshots, or messages. The constructor can check encoding and length,
 but it cannot determine whether a secret was generated randomly. The application
 must eventually fail to start if its real configuration is absent or invalid.
 
-An authorization component now defines how to consult an account reader on each
-request, compare its active status and authentication version, and check its
-current role against an explicit list. Its tests use a fake reader; there is no
-database adapter or route guard yet. Database failures are allowed to propagate so
-the eventual HTTP layer can distinguish a service outage from invalid credentials.
+An authorization component consults an account reader on each request, compares
+its active status and authentication version, and checks its current role against
+an explicit list. A NestJS guard connects these decisions to protected routes and
+rejects missing or malformed credentials, duplicate authorization headers, and
+routes without explicit roles. Its HTTP tests use a fake account reader. The
+guard is not yet registered in the application: a real database adapter, validated
+token configuration, and route wiring are still required. Database failures are
+allowed to propagate so the HTTP layer can distinguish an outage from invalid credentials.
 Signature verification alone does not implement revocation or access control.
 Key rotation, safe client storage, HTTPS and cross-service trust are deployment
 and integration decisions that still need agreement and tests.
