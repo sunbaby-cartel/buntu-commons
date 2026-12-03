@@ -17,7 +17,7 @@ export class AccessGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<{
       headers: { authorization?: string | string[] };
       rawHeaders?: string[];
-      user?: { id: string; role: AccountRole };
+      user?: { id: string; role: AccountRole; authVersion: number };
     }>();
     const roles = this.reflector.getAllAndOverride<readonly AccountRole[]>(REQUIRED_ROLES, [
       context.getHandler(), context.getClass(),
@@ -37,7 +37,7 @@ export class AccessGuard implements CanActivate {
     const decision = await this.authorization.decide(match[1], roles);
     if (decision.kind === 'unauthenticated') throw new UnauthorizedException();
     if (decision.kind === 'forbidden') throw new ForbiddenException();
-    request.user = { id: decision.account.id, role: decision.account.role };
+    request.user = { id: decision.account.id, role: decision.account.role, authVersion: decision.account.authVersion };
     return true;
   }
 }

@@ -63,7 +63,7 @@ test('HTTP guard checks authentication, current roles and account-store failures
     assert.equal((await request('admin', `Bearer ${token}`)).status, 403);
     const allowed = await request('member', `Bearer ${token}`);
     assert.equal(allowed.status, 200);
-    assert.deepEqual(await allowed.json(), { id: userId, role: 'MEMBER' });
+    assert.deepEqual(await allowed.json(), { id: userId, role: 'MEMBER', authVersion: 0 });
     account = { ...account, active: false };
     assert.equal((await request('member', `Bearer ${token}`)).status, 401);
     account = { ...account, active: true, role: 'ADMIN' };
