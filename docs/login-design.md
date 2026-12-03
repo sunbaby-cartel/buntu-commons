@@ -8,8 +8,9 @@ hash verification against a randomly generated dummy hash to reduce one source
 of timing differences. This does not guarantee indistinguishable timing.
 
 Tests use an in-memory fake account reader; no login route or real account storage
-is connected. The eventual adapter must use exactly the same email normalization
-as registration, and the HTTP layer must return a generic credential error while
+is connected. Login now uses the same proposed email normalization as registration;
+the eventual adapter and database constraint must match it. The HTTP layer must
+return a generic credential error while
 handling database outages separately. The route must add request validation,
 rate limiting and safe logging before use. The user schema and error contract
 remain subject to team review.

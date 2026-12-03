@@ -88,6 +88,7 @@ authentication flow.
 
 For the implementation status and team handoffs, see [password security](docs/password-security.md),
 [access tokens](docs/access-tokens.md), [login design](docs/login-design.md),
+[registration design](docs/registration-design.md),
 [connection tickets](docs/connection-tickets.md), and the
 [account schema proposal](docs/proposals/account-schema.md). The accompanying SQL
 is a draft for review and must not be applied as a migration.

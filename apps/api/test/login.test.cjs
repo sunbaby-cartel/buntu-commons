@@ -10,7 +10,7 @@ test('login issues a token only for the correct password of an active account', 
   const account = { id: 'c4c96eb8-2a82-4c28-86e3-84bab8395413', active: true, authVersion: 3, passwordHash: await hashPassword('correct password') };
   const login = await Login.create({ findByEmail: async email => email === 'member@example.test' ? account : null }, tokens);
 
-  const success = await login.execute('member@example.test', 'correct password');
+  const success = await login.execute(' MEMBER@EXAMPLE.TEST ', 'correct password');
   assert.equal(success.kind, 'success');
   assert.deepEqual(await tokens.verify(success.accessToken), { userId: account.id, authVersion: 3 });
   assert.deepEqual(await login.execute('member@example.test', 'wrong password'), { kind: 'invalid' });

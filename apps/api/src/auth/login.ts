@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { AccessTokens } from './access-token.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { canonicalEmail } from './registration.js';
 
 export type LoginAccount = {
   id: string;
@@ -9,7 +10,7 @@ export type LoginAccount = {
   authVersion: number;
 };
 
-/** The adapter must apply the same agreed email normalization as registration. */
+/** The adapter must use the same canonical email format as registration. */
 export interface LoginAccountReader {
   findByEmail(email: string): Promise<LoginAccount | null>;
 }
@@ -30,13 +31,12 @@ export class Login {
   }
 
   async execute(email: string, password: string): Promise<LoginResult> {
-    if (typeof email !== 'string' || email.length === 0 || email.length > 320 ||
-        typeof password !== 'string' || Buffer.byteLength(password, 'utf8') === 0 ||
+    const normalizedEmail = canonicalEmail(email);
+    if (!normalizedEmail || typeof password !== 'string' || Buffer.byteLength(password, 'utf8') === 0 ||
         Buffer.byteLength(password, 'utf8') > 1024) {
       return { kind: 'invalid' };
     }
-    // The account reader applies the agreed canonicalization; do not assume it here.
-    const account = await this.accounts.findByEmail(email);
+    const account = await this.accounts.findByEmail(normalizedEmail);
     const matches = await verifyPassword(password, account?.passwordHash ?? this.dummyHash);
     if (!account || account.active !== true || !matches) return { kind: 'invalid' };
     const accessToken = await this.tokens.issue({ userId: account.id, authVersion: account.authVersion });
