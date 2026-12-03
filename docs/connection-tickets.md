@@ -14,7 +14,15 @@ must verify concurrent redemption, account deactivation and version changes usin
 database. The current tests exercise only a fake store and do not prove that a
 real database adapter is atomic.
 
-Member 4 must agree how the realtime service authenticates to the API, receives
-and sends the ticket, handles timeouts, and limits existing connections after
-account changes. No WebSocket endpoint or internal ticket-consumption API exists
-yet; clients must not depend on this draft interface as an established protocol.
+Draft HTTP controllers can issue a ticket to an authenticated user and accept it
+from an internal service authenticated with a separate random secret. They are
+tested in an isolated app with a fake store and are not registered in the running
+API. The internal secret must be generated randomly (at least 32 bytes encoded as
+unpadded base64url), be distinct from the JWT signing key, and be stored securely.
+The API and realtime service must communicate over an authenticated protected
+channel; possession of the shared secret alone is not a transport security plan.
+
+Member 4 must agree the complete protocol, secret provisioning and rotation,
+timeouts, rate limits, and handling of existing connections after account changes.
+No WebSocket service is connected; clients must not depend on this draft interface
+as an established protocol.
