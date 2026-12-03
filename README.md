@@ -74,6 +74,9 @@ Open the frontend address printed by Vite, normally `http://localhost:5173`. The
 
 The frontend development proxy currently targets API port 3001. If `API_PORT` is changed in `.env`, update the proxy target in `apps/web/vite.config.ts` as well.
 
+For a separate, temporary database-backed authentication demonstration, see the
+[local auth demo](docs/auth-demo.md). It does not connect to the main API or team database.
+
 ## Build and test
 
 From the repository root:
