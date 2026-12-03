@@ -1,7 +1,7 @@
 import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, Header, Inject, NotFoundException, Param, Patch, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
+import type { AccountDto } from '../../../../packages/contracts/dist/index.js';
 import { AccessGuard } from '../auth/access.guard.js';
-import type { AccountRole } from '../auth/authorization.js';
 import { Roles } from '../auth/roles.js';
 import { catalogQueryInput } from '../catalog/catalog-inputs.js';
 import { AccountAdministration } from './account-administration.js';
@@ -10,7 +10,7 @@ export const ACCOUNT_ADMINISTRATION = Symbol('account-administration');
 export const ACCOUNT_DIRECTORY = Symbol('account-directory');
 type Actor = { id: string; authVersion: number };
 type RequestWithActor = { user: Actor };
-type DirectoryAccount = { id: string; displayName: string; email: string; role: AccountRole; active: boolean };
+type DirectoryAccount = AccountDto;
 
 /** Implementations must recheck the actor and return only records the actor may view. */
 export interface AccountDirectory {

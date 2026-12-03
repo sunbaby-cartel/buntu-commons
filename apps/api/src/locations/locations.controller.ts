@@ -1,11 +1,12 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, Req, UseGuards, ForbiddenException, ConflictException } from '@nestjs/common';
 import { z } from 'zod';
+import type { LocationDto } from '../../../../packages/contracts/dist/index.js';
 import { AccessGuard } from '../auth/access.guard.js';
 import { Roles } from '../auth/roles.js';
 import { catalogQueryInput, createLocationInput, updateLocationInput } from '../catalog/catalog-inputs.js';
 
 export const LOCATION_STORE = Symbol('location-store');
-type Location = { id: string; name: string; timezone: string; active: boolean };
+type Location = LocationDto;
 type Actor = { id: string; authVersion: number };
 type RequestWithActor = { user: Actor };
 type WriteResult = { kind: 'ok'; location: Location } | { kind: 'not-found' | 'forbidden' | 'conflict' };

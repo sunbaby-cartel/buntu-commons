@@ -1,14 +1,12 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
+import type { ResourceDto } from '../../../../packages/contracts/dist/index.js';
 import { AccessGuard } from '../auth/access.guard.js';
 import { Roles } from '../auth/roles.js';
 import { availabilityQueryInput, catalogQueryInput, createResourceInput, updateResourceInput } from '../catalog/catalog-inputs.js';
 
 export const RESOURCE_STORE = Symbol('resource-store');
-type Resource = {
-  id: string; locationId: string; name: string; type: 'DESK' | 'MEETING_ROOM' | 'TRAINING_SEAT';
-  capacity: number; amenities: string[]; status: 'ACTIVE' | 'OUT_OF_SERVICE' | 'ARCHIVED';
-};
+type Resource = ResourceDto;
 type Actor = { id: string; authVersion: number };
 type RequestWithActor = { user: Actor };
 type WriteResult = { kind: 'ok'; resource: Resource } | { kind: 'not-found' | 'forbidden' | 'conflict' };

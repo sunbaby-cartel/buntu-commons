@@ -7,9 +7,10 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build:contracts": "tsc -p ../../packages/contracts/tsconfig.json",
+    "build": "npm run build:contracts && tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "dev": "nest start --watch",
+    "dev": "npm run build:contracts && nest start --watch",
     "test": "npm run build && node --test test/*.test.cjs"
   },
   "dependencies": {

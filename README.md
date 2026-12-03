@@ -22,6 +22,8 @@ buntu-commons/
 ├── apps/
 │   ├── api/              # NestJS API
 │   └── web/              # React/Vite frontend
+├── packages/
+│   └── contracts/        # Draft shared API data types
 ├── docs/
 │   └── architecture.md  # Starting boundaries and coordination
 ├── .env.example          # Non-secret local settings

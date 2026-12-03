@@ -1,6 +1,7 @@
 import { AccessTokens } from './access-token.js';
+import type { AccountRole } from '../../../../packages/contracts/dist/index.js';
 
-export type AccountRole = 'MEMBER' | 'STAFF' | 'ADMIN';
+export type { AccountRole };
 export type CurrentAccount = {
   id: string;
   active: boolean;
