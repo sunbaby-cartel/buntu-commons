@@ -4,6 +4,9 @@ const LIFETIME_MS = 30_000;
 const TICKET = /^[A-Za-z0-9_-]{43}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** The account changed between token validation and ticket issuance. */
+export class TicketIdentityInvalidError extends Error {}
+
 /** The database implementation must enforce atomicity and the account checks. */
 export interface ConnectionTicketStore {
   create(input: { hash: string; userId: string; authVersion: number; expiresAt: Date }): Promise<void>;

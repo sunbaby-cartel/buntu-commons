@@ -5,14 +5,16 @@ creates a random, short-lived bearer ticket and stores only its SHA-256 digest.
 The API must authorize the caller before issuing one; raw tickets must not appear
 in logs, URLs, analytics, or database records. A ticket expires after 30 seconds.
 
-The ticket store is an interface, not a database implementation. Its
+The ticket store now has a provisional SQL adapter for the draft account and
+ticket schema. Its
 `consumeActive` operation must atomically check expiry, unused state and the
 account's active status and authentication version, and mark the ticket consumed.
 A version change prevents redemption of a ticket issued before revocation. A read followed by an
 unprotected update would allow concurrent replays. Database integration tests
 must verify concurrent redemption, account deactivation and version changes using a disposable
-database. The current tests exercise only a fake store and do not prove that a
-real database adapter is atomic.
+database. Tests exercise a fake store and a disposable in-memory PostgreSQL
+instance; they do not prove the adapter's behavior across separate server
+connections. The database schema is not an approved migration.
 
 Draft HTTP controllers can issue a ticket to an authenticated user and accept it
 from an internal service authenticated with a separate random secret. They are

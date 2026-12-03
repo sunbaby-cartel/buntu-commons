@@ -1,7 +1,7 @@
 import { Body, Controller, Header, HttpCode, Inject, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { AccessGuard } from './access.guard.js';
-import { ConnectionTickets } from './connection-tickets.js';
+import { ConnectionTickets, TicketIdentityInvalidError } from './connection-tickets.js';
 import { InternalServiceGuard } from './internal-service.guard.js';
 import { Roles } from './roles.js';
 
@@ -20,7 +20,12 @@ export class ConnectionTicketsController {
   @UseGuards(AccessGuard)
   @Roles('MEMBER', 'STAFF', 'ADMIN')
   async issue(@Req() request: { user: { id: string; authVersion: number } }) {
-    return this.tickets.issue({ userId: request.user.id, authVersion: request.user.authVersion });
+    try {
+      return await this.tickets.issue({ userId: request.user.id, authVersion: request.user.authVersion });
+    } catch (error) {
+      if (error instanceof TicketIdentityInvalidError) throw new UnauthorizedException();
+      throw error;
+    }
   }
 }
 

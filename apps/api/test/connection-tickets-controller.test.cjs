@@ -10,7 +10,7 @@ test('ticket HTTP routes authenticate users and internal service and prevent rep
   const { Authorization } = await import('../dist/auth/authorization.js');
   const { AccessGuard, AUTHORIZATION } = await import('../dist/auth/access.guard.js');
   const { InternalServiceGuard, INTERNAL_TICKET_SECRET } = await import('../dist/auth/internal-service.guard.js');
-  const { ConnectionTickets } = await import('../dist/auth/connection-tickets.js');
+  const { ConnectionTickets, TicketIdentityInvalidError } = await import('../dist/auth/connection-tickets.js');
   const { ConnectionTicketsController, InternalTicketsController, CONNECTION_TICKETS } = await import('../dist/auth/connection-tickets.controller.js');
   const id = 'c4c96eb8-2a82-4c28-86e3-84bab8395413';
   const user = { id, role: 'MEMBER', active: true, authVersion: 0 };
@@ -18,8 +18,9 @@ test('ticket HTTP routes authenticate users and internal service and prevent rep
   const userToken = await tokens.issue({ userId: id, authVersion: 0 });
   const internalSecret = randomBytes(32).toString('base64url');
   const rows = new Map();
+  let createFailure;
   const store = {
-    create: async row => { rows.set(row.hash, { ...row, used: false }); },
+    create: async row => { if (createFailure) throw createFailure; rows.set(row.hash, { ...row, used: false }); },
     consumeActive: async (hash, now) => {
       const row = rows.get(hash);
       if (!row || row.used || row.expiresAt <= now || !user.active || row.authVersion !== user.authVersion) return null;
@@ -45,6 +46,11 @@ test('ticket HTTP routes authenticate users and internal service and prevent rep
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     assert.equal((await post('auth/ws-ticket')).status, 401);
+    createFailure = new TicketIdentityInvalidError();
+    assert.equal((await post('auth/ws-ticket', userToken)).status, 401);
+    createFailure = new Error('database unavailable');
+    assert.equal((await post('auth/ws-ticket', userToken)).status, 500);
+    createFailure = undefined;
     const issued = await post('auth/ws-ticket', userToken);
     assert.equal(issued.status, 200);
     assert.equal(issued.headers.get('cache-control'), 'no-store');
