@@ -7,6 +7,12 @@ unique constraint handles duplicate canonical emails at the database boundary.
 No database credentials are committed and the adapter is not registered in the
 main application.
 
+The provisional account directory rechecks the administrator's status and token
+version, searches names and email addresses without interpreting `%` or `_` as
+wildcards, and returns a deterministic page and total from one SQL snapshot. It
+returns selected account fields only. Its integration test runs against the
+disposable database; production search indexes and data-access policies need review.
+
 An integration test creates a fresh in-memory PostgreSQL instance using PGlite,
 applies the draft SQL **only inside that disposable instance**, then exercises
 registration, duplicate registration, login, a protected HTTP request and account
