@@ -3,7 +3,8 @@
 **Status: draft for team review; not an implemented schema or migration.**
 Member 3 owns the shared database schema and migration history. This proposal and
 the accompanying SQL are a starting point for discussion and must not be applied
-to any database as-is. The eventual migration must be authored or agreed with
+to a shared or persistent database as-is. Automated tests may apply it to a newly
+created disposable in-memory database. The eventual migration must be authored or agreed with
 Member 3, integrated with the actual schema, and verified on a disposable database.
 
 ## Why these fields are needed

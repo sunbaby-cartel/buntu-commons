@@ -1,4 +1,5 @@
--- DRAFT FOR REVIEW ONLY. Do not apply to any database.
+-- DRAFT FOR REVIEW ONLY. Do not apply to a shared or persistent database.
+-- Tests may use a newly created disposable in-memory database.
 -- Member 3 must integrate and verify a real migration against the shared schema.
 CREATE TYPE account_role AS ENUM ('MEMBER', 'STAFF', 'ADMIN');
 

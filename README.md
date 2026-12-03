@@ -84,9 +84,10 @@ npm test
 ```
 
 The API tests include the liveness endpoint and the independent password, token,
-login, authorization and connection-ticket components. Tests that need account or
-ticket storage use fake stores; they do not verify a real database or full HTTP
-authentication flow.
+login, authorization and connection-ticket components. One authentication test
+uses a newly created in-memory PostgreSQL instance and the draft schema. Other
+storage tests use fake stores. The running application is not yet wired to a
+database, and hosted-database concurrency and deployment are not verified.
 
 For the implementation status and team handoffs, see [password security](docs/password-security.md),
 [access tokens](docs/access-tokens.md), [login design](docs/login-design.md),
@@ -95,7 +96,7 @@ For the implementation status and team handoffs, see [password security](docs/pa
 [account schema proposal](docs/proposals/account-schema.md). Proposed
 [catalog routes](docs/proposals/catalog-http-contract.md) are also tested in
 isolation but are not available from the running API. The accompanying SQL
-is a draft for review and must not be applied as a migration.
+is a draft for review and must not be applied to a shared or persistent database.
 
 ## Working together
 
