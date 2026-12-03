@@ -1,7 +1,8 @@
 # Proposed catalog HTTP contract
 
-**Draft for team review:** these controllers are tested in isolation with fake
-stores and are not registered in the running API. With the current API prefix,
+**Draft for team review:** these controllers are tested with fake stores and with
+provisional SQL stores in a disposable database. They are not registered in the
+running API. With the current API prefix,
 the proposed routes are:
 
 | Method and path | Access | Purpose |
@@ -20,13 +21,13 @@ the proposed routes are:
 
 List responses contain `items`, `total`, `page` and `pageSize`. Availability items
 contain a `resource`, a proposed availability `status` and `nextChangeAt`. The
-booking owner must agree the status and timestamp semantics; the fake store does
-not calculate them. Invalid input
+booking owner must agree the status and timestamp semantics; the provisional SQL
+adapter returns `503` until real booking-based availability exists. Invalid input
 produces `400`; missing or invalid credentials produce `401`; insufficient role
 produces `403`. The current draft uses `404` for missing records and `409` for
 conflicts reported by a store. All of these choices require team review.
 
 Before these routes are usable, Members 2–4 need to agree database schemas,
 visibility of inactive/archived data, transactional authorization, audit events,
-realtime integration and booking interval semantics. The fake availability store
-does not calculate whether any resource is actually free.
+realtime integration and booking interval semantics. No store in the running
+application currently calculates whether any resource is actually free.
