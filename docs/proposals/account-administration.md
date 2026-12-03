@@ -1,7 +1,12 @@
 # Proposed account administration rules
 
-The administration component is tested with a fake store and is not connected to
-an HTTP route or database. It proposes that only an active administrator can
+The administration component and HTTP controller are tested with fake stores in
+an isolated test application; they are not connected to the running API or a real
+database. The proposed `GET /api/v1/users` route lists accounts with bounded
+pagination and optional search; `PATCH /api/v1/users/:id` changes the role or
+active status. Both require an administrator, and responses omit password hashes.
+The database directory must recheck the actor and restrict the returned data.
+The rules propose that only an active administrator can
 change an account's role or active status. It rechecks the actor's current role,
 status and authenticated version inside the same transaction. A role or status
 change increments the target's authentication version and records an audit event.
