@@ -17,8 +17,16 @@ booking owners to review.
   implementation must agree on interval semantics and enforce availability
   atomically; input validation alone cannot prevent double bookings.
 
-The validators do not implement authorization, data persistence, resource
-availability, pagination queries, audit records or realtime notifications. The
-database owner must enforce integrity during concurrent updates, while the realtime
-owner must agree how changes and events are committed together. HTTP routes must
-apply the role guard and translate validation failures to safe client responses.
+An isolated location controller now applies the role guard, validates requests,
+returns paginated data and supports creating, updating and archiving locations.
+Its tests use a fake store; it is not registered in the running API. The read
+contract currently allows authenticated members, staff and administrators to
+request location data. The team must decide whether inactive locations should be
+visible to each role and enforce that choice in both queries and response tests.
+
+Data persistence, resource routes, availability queries, audit records and realtime
+notifications are not implemented. The location store must recheck the actor's
+current permissions inside each write transaction and commit the change, audit
+record and any event atomically. The database owner must enforce integrity during
+concurrent updates, while the realtime owner must agree how changes and events
+are committed together. These properties need disposable-database integration tests.
