@@ -1,9 +1,10 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, Req, ServiceUnavailableException, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import type { AvailabilityDto, ResourceDto } from '../../../../packages/contracts/dist/index.js';
 import { AccessGuard } from '../auth/access.guard.js';
 import { Roles } from '../auth/roles.js';
 import { availabilityQueryInput, catalogQueryInput, createResourceInput, updateResourceInput } from '../catalog/catalog-inputs.js';
+import { AvailabilityUnavailableError } from './availability-unavailable.js';
 
 export const RESOURCE_STORE = Symbol('resource-store');
 type Resource = ResourceDto;
@@ -55,9 +56,14 @@ export class ResourcesController {
   @Roles('MEMBER', 'STAFF', 'ADMIN')
   async availability(@Query() query: unknown) {
     const params = parse(availabilityQueryInput, query);
-    const page = await this.store.availability(params);
-    return { items: page.items.map(item => ({ resource: safe(item.resource), status: item.status,
-      nextChangeAt: item.nextChangeAt })), total: page.total, page: params.page, pageSize: params.pageSize };
+    try {
+      const page = await this.store.availability(params);
+      return { items: page.items.map(item => ({ resource: safe(item.resource), status: item.status,
+        nextChangeAt: item.nextChangeAt })), total: page.total, page: params.page, pageSize: params.pageSize };
+    } catch (error) {
+      if (error instanceof AvailabilityUnavailableError) throw new ServiceUnavailableException('Availability is not available yet');
+      throw error;
+    }
   }
 
   @Get(':id')

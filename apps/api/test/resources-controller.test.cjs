@@ -10,6 +10,7 @@ test('resource HTTP routes apply role and input checks with a fake store', async
   const { Authorization } = await import('../dist/auth/authorization.js');
   const { AccessGuard, AUTHORIZATION } = await import('../dist/auth/access.guard.js');
   const { ResourcesController, RESOURCE_STORE } = await import('../dist/resources/resources.controller.js');
+  const { AvailabilityUnavailableError } = await import('../dist/resources/availability-unavailable.js');
   const adminId = 'c4c96eb8-2a82-4c28-86e3-84bab8395413';
   const memberId = '60e979a8-2570-4bb7-ad55-dce5a208e336';
   const resourceId = '839e2968-c8fa-4144-a84a-47225a55d0d3';
@@ -23,10 +24,11 @@ test('resource HTTP routes apply role and input checks with a fake store', async
   const authorization = new Authorization(tokens, { findById: async id => accounts.get(id) ?? null });
   let current = null;
   let availabilityCalls = 0;
+  let availabilityUnavailable = false;
   const page = () => ({ items: current ? [current] : [], total: current ? 1 : 0 });
   const store = {
     list: async () => page(),
-    availability: async () => { availabilityCalls++; return { items: current ? [{ resource: current, status: 'AVAILABLE', nextChangeAt: null, privateInfo: 'hidden' }] : [], total: current ? 1 : 0 }; },
+    availability: async () => { availabilityCalls++; if (availabilityUnavailable) throw new AvailabilityUnavailableError(); return { items: current ? [{ resource: current, status: 'AVAILABLE', nextChangeAt: null, privateInfo: 'hidden' }] : [], total: current ? 1 : 0 }; },
     find: async id => id === resourceId ? current : null,
     create: async (actor, input) => {
       assert.equal(actor.id, adminId);
@@ -70,6 +72,8 @@ test('resource HTTP routes apply role and input checks with a fake store', async
     assert.equal(snapshot.resource.internal, undefined);
     assert.equal(snapshot.privateInfo, undefined);
     assert.equal((await request('/availability?type=DESK&amenity=Power', 'GET', memberToken)).status, 200);
+    availabilityUnavailable = true;
+    assert.equal((await request('/availability', 'GET', memberToken)).status, 503);
     assert.equal((await request(`/${resourceId}`, 'PATCH', memberToken, { status: 'ARCHIVED' })).status, 403);
     const archived = await request(`/${resourceId}`, 'DELETE', adminToken);
     assert.equal(archived.status, 200);
