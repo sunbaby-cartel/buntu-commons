@@ -21,6 +21,10 @@ API. The internal secret must be generated randomly (at least 32 bytes encoded a
 unpadded base64url), be distinct from the JWT signing key, and be stored securely.
 The API and realtime service must communicate over an authenticated protected
 channel; possession of the shared secret alone is not a transport security plan.
+The draft consume response contains `userId` and an ISO `connectionExpiresAt`
+at most 60 seconds after consumption, matching the current realtime service's
+expected field. Existing connections can therefore remain open for up to that
+period after an account changes; agree a stronger revocation mechanism if needed.
 
 Member 4 must agree the complete protocol, secret provisioning and rotation,
 timeouts, rate limits, and handling of existing connections after account changes.

@@ -7,6 +7,7 @@ import { Roles } from './roles.js';
 
 export const CONNECTION_TICKETS = Symbol('connection-tickets');
 const input = z.strictObject({ ticket: z.string().length(43).regex(/^[A-Za-z0-9_-]+$/) });
+const CONNECTION_LIFETIME_MS = 60_000;
 
 /** Draft endpoints: do not register until storage, limiting and service authentication are configured. */
 @Controller('auth')
@@ -36,6 +37,6 @@ export class InternalTicketsController {
     if (!parsed.success) throw new UnauthorizedException('Invalid ticket');
     const result = await this.tickets.consume(parsed.data.ticket);
     if (!result) throw new UnauthorizedException('Invalid ticket');
-    return result;
+    return { userId: result.userId, connectionExpiresAt: new Date(Date.now() + CONNECTION_LIFETIME_MS).toISOString() };
   }
 }

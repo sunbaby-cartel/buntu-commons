@@ -54,7 +54,10 @@ test('ticket HTTP routes authenticate users and internal service and prevent rep
     assert.equal((await post('internal/ws-tickets/consume', internalSecret, { ticket, extra: true })).status, 401);
     const success = await post('internal/ws-tickets/consume', internalSecret, { ticket });
     assert.equal(success.status, 200);
-    assert.deepEqual(await success.json(), { userId: id });
+    const grant = await success.json();
+    assert.equal(grant.userId, id);
+    assert.ok(Date.parse(grant.connectionExpiresAt) > Date.now());
+    assert.ok(Date.parse(grant.connectionExpiresAt) <= Date.now() + 60_000);
     assert.equal((await post('internal/ws-tickets/consume', internalSecret, { ticket })).status, 401);
     const next = await (await post('auth/ws-ticket', userToken)).json();
     user.authVersion = 1;
