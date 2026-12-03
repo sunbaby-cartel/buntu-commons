@@ -26,7 +26,7 @@ test('resource inputs validate capacity, types, amenities and status', async () 
   assert.equal(updateResourceInput.safeParse({ capacity: '4' }).success, false);
 });
 
-test('query inputs bound pagination and require explicit, ordered offset timestamps', async () => {
+test('query inputs bound pagination and validate paired, ordered offset timestamps', async () => {
   const { catalogQueryInput, availabilityQueryInput } = await import('../dist/catalog/catalog-inputs.js');
   assert.deepEqual(catalogQueryInput.parse({}), { page: 1, pageSize: 20 });
   assert.deepEqual(catalogQueryInput.parse({ page: '2', pageSize: '50', search: ' desk ' }), { page: 2, pageSize: 50, search: 'desk' });
@@ -35,9 +35,11 @@ test('query inputs bound pagination and require explicit, ordered offset timesta
   }
   const valid = { startsAt: '2026-12-03T09:00:00+03:00', endsAt: '2026-12-03T10:00:00+03:00' };
   assert.equal(availabilityQueryInput.safeParse(valid).success, true);
+  assert.equal(availabilityQueryInput.safeParse({}).success, true);
+  assert.equal(availabilityQueryInput.safeParse({ locationId: 'c4c96eb8-2a82-4c28-86e3-84bab8395413', type: 'DESK', amenity: 'Wi-Fi' }).success, true);
   for (const input of [
-    {}, { ...valid, startsAt: '2026-12-03T09:00:00' },
+    { startsAt: valid.startsAt }, { endsAt: valid.endsAt }, { ...valid, startsAt: '2026-12-03T09:00:00' },
     { ...valid, endsAt: valid.startsAt }, { ...valid, endsAt: '2026-12-03T05:00:00Z' },
-    { ...valid, startsAt: '2026-02-30T00:00:00Z' },
+    { ...valid, startsAt: '2026-02-30T00:00:00Z' }, { type: 'UNKNOWN' }, { locationId: 'invalid' },
   ]) assert.equal(availabilityQueryInput.safeParse(input).success, false);
 });

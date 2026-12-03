@@ -49,8 +49,14 @@ export const availabilityQueryInput = z.strictObject({
   page: integerQuery(1, 10_000),
   pageSize: integerQuery(20, 100),
   search: z.string().trim().max(100).optional(),
-  startsAt: timestamp,
-  endsAt: timestamp,
-}).refine(value => Date.parse(value.endsAt) > Date.parse(value.startsAt), {
-  message: 'End must be after start',
+  locationId: uuid.optional(),
+  type: z.enum(['DESK', 'MEETING_ROOM', 'TRAINING_SEAT']).optional(),
+  amenity: z.string().trim().min(1).max(100).optional(),
+  startsAt: timestamp.optional(),
+  endsAt: timestamp.optional(),
+}).refine(value => {
+  if (value.startsAt === undefined && value.endsAt === undefined) return true;
+  return value.startsAt !== undefined && value.endsAt !== undefined && Date.parse(value.endsAt) > Date.parse(value.startsAt);
+}, {
+  message: 'Provide both timestamps and ensure end is after start',
 });

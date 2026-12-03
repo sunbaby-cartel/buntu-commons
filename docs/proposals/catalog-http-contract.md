@@ -12,13 +12,16 @@ the proposed routes are:
 | `PATCH /api/v1/locations/:id` | Admin | Update `name`, `timezone` or `active`. |
 | `DELETE /api/v1/locations/:id` | Admin | Archive by setting `active` to false. |
 | `GET /api/v1/resources` | Member, staff, admin | List resources with pagination and optional search. |
-| `GET /api/v1/resources/availability` | Member, staff, admin | Request available resources for an explicit `startsAt` and `endsAt`, with optional pagination and search. |
+| `GET /api/v1/resources/availability` | Member, staff, admin | Request a current snapshot or provide both `startsAt` and `endsAt`; accepts pagination, search, `locationId`, `type` and `amenity` filters. |
 | `GET /api/v1/resources/:id` | Member, staff, admin | View one resource. |
 | `POST /api/v1/resources` | Admin | Create a resource from `locationId`, `name`, `type`, and optional `capacity` and `amenities`. |
 | `PATCH /api/v1/resources/:id` | Admin | Update `name`, `capacity`, `amenities` or `status`. |
 | `DELETE /api/v1/resources/:id` | Admin | Archive by setting `status` to `ARCHIVED`. |
 
-List responses contain `items`, `total`, `page` and `pageSize`. Invalid input
+List responses contain `items`, `total`, `page` and `pageSize`. Availability items
+contain a `resource`, a proposed availability `status` and `nextChangeAt`. The
+booking owner must agree the status and timestamp semantics; the fake store does
+not calculate them. Invalid input
 produces `400`; missing or invalid credentials produce `401`; insufficient role
 produces `403`. The current draft uses `404` for missing records and `409` for
 conflicts reported by a store. All of these choices require team review.

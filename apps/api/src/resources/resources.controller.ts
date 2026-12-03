@@ -1,6 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
-import type { ResourceDto } from '../../../../packages/contracts/dist/index.js';
+import type { AvailabilityDto, ResourceDto } from '../../../../packages/contracts/dist/index.js';
 import { AccessGuard } from '../auth/access.guard.js';
 import { Roles } from '../auth/roles.js';
 import { availabilityQueryInput, catalogQueryInput, createResourceInput, updateResourceInput } from '../catalog/catalog-inputs.js';
@@ -15,7 +15,8 @@ type Page = { items: Resource[]; total: number };
 /** Database writes must recheck the actor and atomically commit data, audit and events. */
 export interface ResourceStore {
   list(query: z.output<typeof catalogQueryInput>): Promise<Page>;
-  availability(query: z.output<typeof availabilityQueryInput>): Promise<Page>;
+  /** With no interval, evaluate the current snapshot using one consistent database time. */
+  availability(query: z.output<typeof availabilityQueryInput>): Promise<{ items: AvailabilityDto[]; total: number }>;
   find(id: string): Promise<Resource | null>;
   create(actor: Actor, input: z.output<typeof createResourceInput>): Promise<WriteResult>;
   update(actor: Actor, id: string, input: z.output<typeof updateResourceInput>): Promise<WriteResult>;
@@ -55,7 +56,8 @@ export class ResourcesController {
   async availability(@Query() query: unknown) {
     const params = parse(availabilityQueryInput, query);
     const page = await this.store.availability(params);
-    return { items: page.items.map(safe), total: page.total, page: params.page, pageSize: params.pageSize };
+    return { items: page.items.map(item => ({ resource: safe(item.resource), status: item.status,
+      nextChangeAt: item.nextChangeAt })), total: page.total, page: params.page, pageSize: params.pageSize };
   }
 
   @Get(':id')

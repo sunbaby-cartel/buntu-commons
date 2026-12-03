@@ -26,7 +26,7 @@ test('resource HTTP routes apply role and input checks with a fake store', async
   const page = () => ({ items: current ? [current] : [], total: current ? 1 : 0 });
   const store = {
     list: async () => page(),
-    availability: async () => { availabilityCalls++; return page(); },
+    availability: async () => { availabilityCalls++; return { items: current ? [{ resource: current, status: 'AVAILABLE', nextChangeAt: null, privateInfo: 'hidden' }] : [], total: current ? 1 : 0 }; },
     find: async id => id === resourceId ? current : null,
     create: async (actor, input) => {
       assert.equal(actor.id, adminId);
@@ -65,7 +65,11 @@ test('resource HTTP routes apply role and input checks with a fake store', async
     const available = await request('/availability?startsAt=2026-12-03T09:00:00Z&endsAt=2026-12-03T10:00:00Z', 'GET', memberToken);
     assert.equal(available.status, 200);
     assert.equal(availabilityCalls, 1);
-    assert.equal((await available.json()).items[0].internal, undefined);
+    const snapshot = (await available.json()).items[0];
+    assert.equal(snapshot.status, 'AVAILABLE');
+    assert.equal(snapshot.resource.internal, undefined);
+    assert.equal(snapshot.privateInfo, undefined);
+    assert.equal((await request('/availability?type=DESK&amenity=Power', 'GET', memberToken)).status, 200);
     assert.equal((await request(`/${resourceId}`, 'PATCH', memberToken, { status: 'ARCHIVED' })).status, 403);
     const archived = await request(`/${resourceId}`, 'DELETE', adminToken);
     assert.equal(archived.status, 200);

@@ -20,12 +20,21 @@ export interface ResourceDto {
   status: ResourceStatus;
 }
 
+/** Draft live-board snapshot; the database owner must agree the status rules. */
+export interface AvailabilityDto {
+  resource: ResourceDto;
+  status: 'AVAILABLE' | 'RESERVED' | 'CHECKED_IN' | 'OUT_OF_SERVICE';
+  nextChangeAt: string | null;
+}
+
 export interface PageDto<T> {
   items: T[];
   total: number;
   page: number;
   pageSize: number;
 }
+
+export type Page<T> = PageDto<T>;
 
 export interface AccountDto {
   id: string;

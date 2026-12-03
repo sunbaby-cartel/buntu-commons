@@ -12,10 +12,12 @@ booking owners to review.
   Resource types and statuses still need team confirmation.
 - Catalog queries have bounded positive page and page-size values and an optional
   search term. Unexpected query parameters are rejected.
-- An availability query requires explicit timestamps with a time-zone offset or
-  `Z`, and its end must be later than its start. The eventual booking/database
-  implementation must agree on interval semantics and enforce availability
-  atomically; input validation alone cannot prevent double bookings.
+- An availability query may request the current snapshot, or supply both start
+  and end timestamps with a time-zone offset or `Z`; the end must be later than
+  the start. Optional location, resource-type and amenity filters match the current
+  draft live board. The booking/database implementation must agree on interval
+  semantics and enforce availability atomically; input validation alone cannot
+  prevent double bookings.
 
 Isolated location and resource controllers apply the role guard, validate requests,
 return paginated data and support creating, updating and archiving records. The
