@@ -21,7 +21,8 @@ Member 3, integrated with the actual schema, and verified on a disposable databa
 
 The draft uses UUIDs supplied by the application and PostgreSQL's timestamp with
 time zone. `updated_at` must be updated by the application or a database trigger;
-its default only sets the initial value. No login or database code exists yet.
+its default only sets the initial value. Login logic is tested using a fake account
+store, but no persistent account database is connected yet.
 
 ## Invariants the complete system must enforce
 

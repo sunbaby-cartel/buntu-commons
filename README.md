@@ -90,7 +90,9 @@ For the implementation status and team handoffs, see [password security](docs/pa
 [access tokens](docs/access-tokens.md), [login design](docs/login-design.md),
 [registration design](docs/registration-design.md),
 [connection tickets](docs/connection-tickets.md), and the
-[account schema proposal](docs/proposals/account-schema.md). The accompanying SQL
+[account schema proposal](docs/proposals/account-schema.md). Proposed
+[catalog routes](docs/proposals/catalog-http-contract.md) are also tested in
+isolation but are not available from the running API. The accompanying SQL
 is a draft for review and must not be applied as a migration.
 
 ## Working together

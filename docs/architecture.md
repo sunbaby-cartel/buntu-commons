@@ -11,7 +11,7 @@ Browser → React/Vite starting page
 Developer → GET /api/v1/health/live → NestJS API
 ```
 
-The API response is a process liveness check. It does not check database connectivity, identity, or permissions. No database, authentication, booking, or realtime service is present yet.
+The API response is a process liveness check. It does not check database connectivity, identity, or permissions. Security and catalog components have isolated tests, but no database, authentication endpoints, booking, or realtime service is connected to the running application yet.
 
 ## Planned boundaries
 
