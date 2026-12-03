@@ -16,7 +16,8 @@ use compatible semantics. Agree on supported email addresses, the effect of
 lowercasing the local part, Unicode, and data limits with Member 3 before deploying.
 
 The current component does not implement email verification, a compromised-password
-blocklist, rate limiting, a registration HTTP endpoint, or a real account store.
+blocklist, rate limiting, a registered HTTP endpoint, or a real account store.
+An HTTP controller is tested in isolation; see [the proposed contract](proposals/auth-http-contract.md).
 These must be addressed before presenting registration as production-ready. A
 database adapter must enforce uniqueness atomically, map duplicate-key conflicts to
 the duplicate result, and never let client input choose a privileged role. Storage

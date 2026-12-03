@@ -7,8 +7,9 @@ accounts receive the same domain result. Missing accounts still run a password
 hash verification against a randomly generated dummy hash to reduce one source
 of timing differences. This does not guarantee indistinguishable timing.
 
-Tests use an in-memory fake account reader; no login route or real account storage
-is connected. Login now uses the same proposed email normalization as registration;
+Tests use an in-memory fake account reader; an HTTP controller is tested in
+isolation but no login route or real account storage is connected to the main app.
+Login now uses the same proposed email normalization as registration;
 the eventual adapter and database constraint must match it. The HTTP layer must
 return a generic credential error while
 handling database outages separately. The route must add request validation,
