@@ -7,9 +7,10 @@ in logs, URLs, analytics, or database records. A ticket expires after 30 seconds
 
 The ticket store is an interface, not a database implementation. Its
 `consumeActive` operation must atomically check expiry, unused state and the
-account's active status, and mark the ticket consumed. A read followed by an
+account's active status and authentication version, and mark the ticket consumed.
+A version change prevents redemption of a ticket issued before revocation. A read followed by an
 unprotected update would allow concurrent replays. Database integration tests
-must verify concurrent redemption and account deactivation using a disposable
+must verify concurrent redemption, account deactivation and version changes using a disposable
 database. The current tests exercise only a fake store and do not prove that a
 real database adapter is atomic.
 
