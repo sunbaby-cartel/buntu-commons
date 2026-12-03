@@ -17,14 +17,16 @@ booking owners to review.
   implementation must agree on interval semantics and enforce availability
   atomically; input validation alone cannot prevent double bookings.
 
-An isolated location controller now applies the role guard, validates requests,
-returns paginated data and supports creating, updating and archiving locations.
-Its tests use a fake store; it is not registered in the running API. The read
-contract currently allows authenticated members, staff and administrators to
-request location data. The team must decide whether inactive locations should be
+Isolated location and resource controllers apply the role guard, validate requests,
+return paginated data and support creating, updating and archiving records. The
+resource controller also validates an availability interval before passing it to a
+store. Tests use fake stores: neither controller is registered in the running API,
+and the tests do not calculate real availability. The read contract currently
+allows authenticated members, staff and administrators to request catalog data.
+The team must decide whether inactive locations and archived resources should be
 visible to each role and enforce that choice in both queries and response tests.
 
-Data persistence, resource routes, availability queries, audit records and realtime
+Data persistence, real availability queries, audit records and realtime
 notifications are not implemented. The location store must recheck the actor's
 current permissions inside each write transaction and commit the change, audit
 record and any event atomically. The database owner must enforce integrity during
