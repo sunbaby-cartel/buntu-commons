@@ -13,7 +13,13 @@ registration, duplicate registration, login, a protected HTTP request and accoun
 deactivation. The database is closed after the test. This does not modify a team
 database or make the draft an approved migration.
 
-PGlite uses a local WebAssembly build of PostgreSQL; this test does not prove
+The PostgreSQL connection wrapper runs each transaction on one pooled client,
+uses READ COMMITTED, rolls back failures and discards a connection when its state
+may be uncertain. Its connection lifecycle tests use a fake pool. Application
+startup still needs to configure TLS, credentials, pool limits and graceful close;
+the wrapper does not create or connect a pool itself.
+
+PGlite uses a local WebAssembly build of PostgreSQL; these tests do not prove
 multi-process locking, production connection pooling, network behavior or all
 behavior of the team's future hosted database. Review the schema, migration,
 normalization, indexes, deployment and concurrency behavior with Member 3. The
