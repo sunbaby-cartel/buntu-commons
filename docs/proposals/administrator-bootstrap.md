@@ -10,7 +10,8 @@ input rules as member registration and hashes the password before calling storag
 The real storage adapter must use one shared database transaction and locking
 strategy to ensure concurrent bootstrap attempts cannot create multiple initial
 administrators. It must also enforce email uniqueness and record a suitable audit
-event. An existing administrator, including an inactive one, must prevent ordinary
+event. A provisional SQL adapter shares the administrator-change advisory lock;
+it has only been tested with an in-memory database. An existing administrator, including an inactive one, must prevent ordinary
 bootstrap; recovery is a separate, authorized procedure to agree with the team.
 
 Before use, agree who can run the command and on which environments. Read the

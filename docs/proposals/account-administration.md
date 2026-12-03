@@ -20,9 +20,14 @@ must execute in one transaction, and all must roll back on failure. Merely readi
 the count before an update is insufficient under concurrency. Agree the locking
 strategy and bootstrap/recovery flow with Member 3 before implementation.
 
-Tests currently check domain decisions using a fake; they do not establish real
-database isolation, atomicity, audit rollback, or protection from direct database
-changes. Before enabling an endpoint, add tests for simultaneous attempts to remove
-different administrators and a failure while writing the audit entry on a disposable
-database. Agreement is also needed on audit retention, administrator recovery, and
-how much administrative history should be visible to staff and members.
+The provisional SQL adapter uses a transaction-scoped PostgreSQL advisory lock and
+requires READ COMMITTED isolation so a count after waiting observes committed
+changes. It also locks the affected account rows and writes the audit entry in the
+same transaction. An in-memory PostgreSQL test checks last-administrator decisions
+and rollback on an audit failure. This test does not prove behavior under separate
+database processes or protect against changes that bypass the shared lock.
+
+Before enabling an endpoint, test simultaneous attempts to remove different
+administrators with separate connections to a disposable PostgreSQL server and
+ensure **all** administrative paths use the same lock. Agree on lock-key ownership,
+audit retention, administrator recovery and who can see administrative history.
