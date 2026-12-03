@@ -1,7 +1,7 @@
 # Shared API contracts
 
 These draft TypeScript types describe the expected shapes of accounts, locations,
-resources, paginated responses and selected authentication responses. The API
+resources, availability, realtime events, paginated responses and selected authentication responses. The API
 reuses the role and response types; frontend and API owners should agree changes
 before adopting them. The frontend is not connected to this package yet.
 
@@ -19,3 +19,5 @@ Rebuild the contracts after changing them while a development server is running.
 
 TypeScript types do not validate incoming network data at runtime. The API must
 continue checking untrusted inputs and enforcing authorization independently.
+Realtime event version numbers must be positive safe integers on JavaScript
+consumers; the producer and realtime owners must agree and validate numeric limits.

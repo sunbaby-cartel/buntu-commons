@@ -47,3 +47,13 @@ export interface AccountDto {
 export interface LoginResponseDto { accessToken: string }
 export interface RegistrationResponseDto { message: string }
 export interface ConnectionTicketDto { ticket: string; expiresAt: string }
+
+/** Non-personal invalidation event sent by the realtime service. */
+export interface ResourceEvent {
+  eventId: string;
+  schemaVersion: 1;
+  resourceId: string;
+  locationId: string;
+  occurredAt: string;
+  resourceVersion: number;
+}
