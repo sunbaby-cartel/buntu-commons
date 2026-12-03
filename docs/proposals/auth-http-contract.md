@@ -10,7 +10,7 @@ With the existing API prefix, proposed routes are:
 | Method and path | Request | Proposed response |
 | --- | --- | --- |
 | `POST /api/v1/auth/register` | JSON `displayName`, `email`, `password`; no extra fields | `202` and a generic accepted message for a new or duplicate email; `400` for invalid input. |
-| `POST /api/v1/auth/login` | JSON `email`, `password`; no extra fields | `200` and `{ "accessToken": "..." }`; `400` for malformed input; `401` for invalid credentials. |
+| `POST /api/v1/auth/login` | JSON `email`, `password`; no extra fields | `200` and `{ "accessToken": "..." }`; `400` for malformed input; `401` for invalid credentials; `429` when the login limit is exceeded. |
 
 Successful responses carry `Cache-Control: no-store`. Database failures propagate
 as server errors without exposing database details in the response. This draft
@@ -20,5 +20,5 @@ documents for the input policy, limitations and required abuse controls.
 
 Before wiring these into the real application, add persistent account storage,
 review canonical email and unique constraints, set validated token configuration,
-implement effective registration and login rate limiting and request size limits,
+review login limits and implement registration rate limiting and request size limits,
 agree the response contract and test the full flow on a disposable database.

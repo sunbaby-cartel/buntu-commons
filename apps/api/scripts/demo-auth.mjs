@@ -8,8 +8,10 @@ import { configureApp } from '../dist/configure-app.js';
 import { AccessTokens } from '../dist/auth/access-token.js';
 import { Authorization } from '../dist/auth/authorization.js';
 import { AccessGuard, AUTHORIZATION } from '../dist/auth/access.guard.js';
-import { AuthController, LOGIN, REGISTRATION } from '../dist/auth/auth.controller.js';
+import { AuthController, LOGIN, REGISTRATION, LOGIN_RATE_LIMIT } from '../dist/auth/auth.controller.js';
 import { Login } from '../dist/auth/login.js';
+import { LoginRateLimit } from '../dist/auth/login-rate-limit.js';
+import { SqlLoginRateLimitStore } from '../dist/auth/sql-login-rate-limit-store.js';
 import { Registration } from '../dist/auth/registration.js';
 import { Roles } from '../dist/auth/roles.js';
 import { SqlAccountStore } from '../dist/users/sql-account-store.js';
@@ -24,6 +26,7 @@ let app;
 try {
   const schema = await readFile(new URL('../../../docs/proposals/account-schema.draft.sql', import.meta.url), 'utf8');
   await db.exec(schema);
+  await db.exec(await readFile(new URL('../../../docs/proposals/auth-rate-limits.draft.sql', import.meta.url), 'utf8'));
   const accounts = new SqlAccountStore(db);
   const tokens = new AccessTokens({
     secret: randomBytes(32).toString('base64url'), issuer: 'buntu-local-demo',
@@ -32,6 +35,7 @@ try {
   const authorization = new Authorization(tokens, accounts);
   const registration = new Registration(accounts);
   const login = await Login.create(accounts, tokens);
+  const loginRateLimit = new LoginRateLimit(new SqlLoginRateLimitStore({ withTransaction: fn => db.transaction(fn) }), randomBytes(32).toString('base64url'));
 
   class DemoProfileController {
     profile(request) { return { id: request.user.id, role: request.user.role }; }
@@ -44,7 +48,7 @@ try {
   class DemoModule {}
   Module({ controllers: [AuthController, DemoProfileController], providers: [AccessGuard,
     { provide: AUTHORIZATION, useValue: authorization }, { provide: LOGIN, useValue: login },
-    { provide: REGISTRATION, useValue: registration },
+    { provide: REGISTRATION, useValue: registration }, { provide: LOGIN_RATE_LIMIT, useValue: loginRateLimit },
   ] })(DemoModule);
   app = await NestFactory.create(DemoModule, { logger: false });
   configureApp(app, 'http://localhost:5173');

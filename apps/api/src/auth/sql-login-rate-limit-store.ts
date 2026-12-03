@@ -13,7 +13,7 @@ export class SqlLoginRateLimitStore implements LoginRateLimitStore {
     return this.transactions.withTransaction(async tx => {
       let retry = 0;
       // All callers acquire locks in the same order to avoid cross-bucket deadlocks.
-      for (const bucket of [...buckets].sort((a, b) => a.key.localeCompare(b.key))) {
+      for (const bucket of [...buckets].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)) {
         const result = await tx.query<{ hitCount: number; retrySeconds: number }>(
           `WITH instant AS MATERIALIZED (SELECT clock_timestamp() AS value)
            INSERT INTO auth_rate_limits (bucket_key, hit_count, expires_at)

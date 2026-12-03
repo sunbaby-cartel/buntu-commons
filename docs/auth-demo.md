@@ -4,8 +4,9 @@ This separate demo runs registration, login and a protected profile route agains
 a newly created in-memory PostgreSQL database. It binds only to `127.0.0.1` and
 generates a fresh token-signing key at startup. All accounts and tokens disappear
 when it stops. It is not connected to the team's database or the main API, and it
-is not production-ready: abuse limits, real deployment and database integration
-are still unfinished. Do not use real personal details or passwords in this demo.
+is not production-ready: registration abuse limits, real deployment and database
+integration are still unfinished. Its login route has temporary rate limits. Do
+not use real personal details or passwords in this demo.
 
 From Git Bash in the repository root, install the API dependencies and start it:
 

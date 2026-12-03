@@ -14,7 +14,7 @@ test('administrator HTTP routes enforce roles using a disposable PostgreSQL data
   const { Registration } = await import('../dist/auth/registration.js');
   const { Login } = await import('../dist/auth/login.js');
   const { AccessGuard, AUTHORIZATION } = await import('../dist/auth/access.guard.js');
-  const { AuthController, LOGIN, REGISTRATION } = await import('../dist/auth/auth.controller.js');
+  const { AuthController, LOGIN, REGISTRATION, LOGIN_RATE_LIMIT } = await import('../dist/auth/auth.controller.js');
   const { SqlAccountStore } = await import('../dist/users/sql-account-store.js');
   const { SqlAdminStore } = await import('../dist/users/sql-admin-store.js');
   const { SqlAccountDirectory } = await import('../dist/users/sql-account-directory.js');
@@ -45,6 +45,7 @@ test('administrator HTTP routes enforce roles using a disposable PostgreSQL data
     Module({ controllers: [AuthController, UsersController], providers: [AccessGuard,
       { provide: AUTHORIZATION, useValue: new Authorization(tokens, accounts) },
       { provide: LOGIN, useValue: login }, { provide: REGISTRATION, useValue: registration },
+      { provide: LOGIN_RATE_LIMIT, useValue: { consume: async () => ({ allowed: true, retryAfterSeconds: 0 }) } },
       { provide: ACCOUNT_ADMINISTRATION, useValue: new AccountAdministration(store) },
       { provide: ACCOUNT_DIRECTORY, useValue: new SqlAccountDirectory(transactions) },
     ] })(TestModule);

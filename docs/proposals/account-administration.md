@@ -1,8 +1,8 @@
 # Proposed account administration rules
 
-The administration component and HTTP controller are tested with fake stores in
-an isolated test application; they are not connected to the running API or a real
-database. The proposed `GET /api/v1/users` route lists accounts with bounded
+The administration component and HTTP controller are tested with fake stores and
+disposable in-memory PostgreSQL in isolated applications; they are not connected
+to the running API or a persistent database. The proposed `GET /api/v1/users` route lists accounts with bounded
 pagination and optional search; `PATCH /api/v1/users/:id` changes the role or
 active status. Both require an administrator, and responses omit password hashes.
 The database directory must recheck the actor and restrict the returned data.

@@ -20,6 +20,8 @@ proxy's limit, and an attacker may cause denial of service for other users. Acco
 limits can also be abused to temporarily lock out a known account. Decide recovery,
 alerting and thresholds with the team. Rotating the HMAC secret resets the buckets.
 
-This limiter is a foundation and is not yet connected to the main application.
+The isolated authentication controller now requires the limiter and returns HTTP
+429 with `Retry-After` when a bucket is exhausted. The demo uses the direct peer
+address and the temporary database. It is not yet connected to the main application.
 Use the draft SQL only with a disposable test database until the team approves a
 real migration. Expired rows require an agreed, bounded cleanup process.

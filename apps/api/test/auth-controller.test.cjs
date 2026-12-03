@@ -6,13 +6,15 @@ test('authentication HTTP endpoints validate input and do not disclose credentia
   await import('reflect-metadata');
   const { Module } = await import('@nestjs/common');
   const { NestFactory } = await import('@nestjs/core');
-  const { AuthController, LOGIN, REGISTRATION } = await import('../dist/auth/auth.controller.js');
+  const { AuthController, LOGIN, REGISTRATION, LOGIN_RATE_LIMIT } = await import('../dist/auth/auth.controller.js');
   const { AccessTokens } = await import('../dist/auth/access-token.js');
   const { Login } = await import('../dist/auth/login.js');
   const { Registration } = await import('../dist/auth/registration.js');
   const tokens = new AccessTokens({ secret: randomBytes(32).toString('base64url'), issuer: 'test', audience: 'test', lifetimeSeconds: 900 });
   const rows = new Map();
   let unavailable = false;
+  let limited = false;
+  let limitUnavailable = false;
   const registration = new Registration({ createMember: async data => {
     if (unavailable) throw new Error('internal database details');
     if (rows.has(data.email)) return 'duplicate';
@@ -26,6 +28,10 @@ test('authentication HTTP endpoints validate input and do not disclose credentia
   class TestModule {}
   Module({ controllers: [AuthController], providers: [
     { provide: LOGIN, useValue: login }, { provide: REGISTRATION, useValue: registration },
+    { provide: LOGIN_RATE_LIMIT, useValue: { consume: async () => {
+      if (limitUnavailable) throw new Error('limit store unavailable');
+      return { allowed: !limited, retryAfterSeconds: limited ? 30 : 0 };
+    } } },
   ] })(TestModule);
   const app = await NestFactory.create(TestModule, { logger: false });
 
@@ -55,6 +61,14 @@ test('authentication HTTP endpoints validate input and do not disclose credentia
     const body = await successful.json();
     assert.deepEqual(Object.keys(body), ['accessToken']);
     assert.equal((await tokens.verify(body.accessToken)).userId, 'c4c96eb8-2a82-4c28-86e3-84bab8395413');
+    limited = true;
+    const throttled = await post('login', { email: input.email, password: input.password });
+    assert.equal(throttled.status, 429);
+    assert.equal(throttled.headers.get('retry-after'), '30');
+    limited = false;
+    limitUnavailable = true;
+    assert.equal((await post('login', { email: input.email, password: input.password })).status, 500);
+    limitUnavailable = false;
     unavailable = true;
     const failure = await post('login', { email: input.email, password: input.password });
     assert.equal(failure.status, 500);
