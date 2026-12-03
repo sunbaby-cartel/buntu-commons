@@ -8,7 +8,7 @@ export function canonicalEmail(input: unknown): string | null {
   return parsed.success ? parsed.data : null;
 }
 
-const registration = z.strictObject({
+export const registrationInput = z.strictObject({
   displayName: z.string().trim().min(1).max(120),
   email,
   password: z.string()
@@ -28,7 +28,7 @@ export class Registration {
   constructor(private readonly accounts: MemberAccountWriter) {}
 
   async execute(input: unknown): Promise<RegistrationResult> {
-    const parsed = registration.safeParse(input);
+    const parsed = registrationInput.safeParse(input);
     if (!parsed.success) return { kind: 'invalid' };
     const { displayName, email, password } = parsed.data;
     const passwordHash = await hashPassword(password);
