@@ -76,6 +76,8 @@ The frontend development proxy currently targets API port 3001. If `API_PORT` is
 
 For a separate, temporary database-backed authentication demonstration, see the
 [local auth demo](docs/auth-demo.md). It does not connect to the main API or team database.
+An opt-in [catalog demo](docs/catalog-demo.md) also exercises temporary
+administrator, location and resource routes.
 
 ## Build and test
 
