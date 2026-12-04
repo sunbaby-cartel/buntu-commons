@@ -10,9 +10,10 @@ This repository currently contains an initial shared foundation:
 
 - A NestJS API with a public liveness endpoint.
 - A minimal React frontend.
-- Separate package locks, local setup instructions, and one API test.
+- Separate package locks, local setup instructions, and API tests.
+- Tested authentication building blocks and a draft account schema for team review.
 
-**Authentication, permissions, bookings, a database, realtime updates, and administration are not implemented yet.** These will be developed by the team in focused branches.
+**Login and registration endpoints, protected routes, bookings, a database, realtime updates, and administration are not implemented yet.** The security components are not connected to HTTP routes or persistent storage; these features will be developed by the team in focused branches.
 
 ## Project structure
 
@@ -21,6 +22,8 @@ buntu-commons/
 ├── apps/
 │   ├── api/              # NestJS API
 │   └── web/              # React/Vite frontend
+├── packages/
+│   └── contracts/        # Draft shared API data types
 ├── docs/
 │   └── architecture.md  # Starting boundaries and coordination
 ├── .env.example          # Non-secret local settings
@@ -71,6 +74,11 @@ Open the frontend address printed by Vite, normally `http://localhost:5173`. The
 
 The frontend development proxy currently targets API port 3001. If `API_PORT` is changed in `.env`, update the proxy target in `apps/web/vite.config.ts` as well.
 
+For a separate, temporary database-backed authentication demonstration, see the
+[local auth demo](docs/auth-demo.md). It does not connect to the main API or team database.
+An opt-in [catalog demo](docs/catalog-demo.md) also exercises temporary
+administrator, location and resource routes.
+
 ## Build and test
 
 From the repository root:
@@ -80,7 +88,20 @@ npm run build
 npm test
 ```
 
-The current API test starts a local HTTP server on an automatically chosen port, checks the liveness response, and verifies that an unknown route returns 404. It does not exercise authentication or a database because those features do not yet exist.
+The API tests include the liveness endpoint and the independent password, token,
+login, authorization and connection-ticket components. One authentication test
+uses a newly created in-memory PostgreSQL instance and the draft schema. Other
+storage tests use fake stores. The running application is not yet wired to a
+database, and hosted-database concurrency and deployment are not verified.
+
+For the implementation status and team handoffs, see [password security](docs/password-security.md),
+[access tokens](docs/access-tokens.md), [login design](docs/login-design.md),
+[registration design](docs/registration-design.md),
+[connection tickets](docs/connection-tickets.md), and the
+[account schema proposal](docs/proposals/account-schema.md). Proposed
+[catalog routes](docs/proposals/catalog-http-contract.md) are also tested in
+isolation but are not available from the running API. The accompanying SQL
+is a draft for review and must not be applied to a shared or persistent database.
 
 ## Working together
 

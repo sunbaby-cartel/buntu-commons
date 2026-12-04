@@ -7,9 +7,11 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build:contracts": "tsc -p ../../packages/contracts/tsconfig.json",
+    "build": "npm run build:contracts && tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "dev": "nest start --watch",
+    "dev": "npm run build:contracts && nest start --watch",
+    "demo:auth": "npm run build && node scripts/demo-auth.mjs",
     "test": "npm run build && node --test test/*.test.cjs"
   },
   "dependencies": {
@@ -17,12 +19,17 @@
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",
     "dotenv": "18.0.10",
+    "jose": "^6.2.19",
+    "pg": "^8.23.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@nestjs/cli": "12.0.15",
     "@types/node": "26.6.11",
+    "@types/pg": "^8.23.1",
     "typescript": "6.0.3"
   }
 }
