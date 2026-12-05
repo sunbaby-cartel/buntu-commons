@@ -127,8 +127,8 @@ Authenticated Rust WebSocket board with upcoming reservation indicators, reconne
 Admin resource/account controls, semantic responsive UI and documented test/learning workflows.
 The board represents reservations and verified arrivals, not sensor-measured physical occupancy. Future reservations remain distinct from current status. Camera decoding, payments, recurring bookings, a floor-map editor and multi-tenant/per-location staff policies are not implemented.
 
-Stack and structure
-Buntu Commons uses an npm-workspaces monorepo for the frontend, API and shared TypeScript contracts. Cargo manages the Rust realtime service separately. NestJS is a modular backend, not a microservice per feature.
+**Stack and structure****
+**Buntu Commons uses an npm-workspaces monorepo for the frontend, API and shared TypeScript contracts. Cargo manages the Rust realtime service separately. NestJS is a modular backend, not a microservice per feature.
 
 buntu-commons/
 ├── apps/
@@ -139,7 +139,8 @@ buntu-commons/
 ├── scripts/                 # Dev lifecycle, guarded DB tests and doc checks
 ├── tests/                   # Workspace, database, service and browser checks
 └── docs/                    # Architecture, DOM, API, setup and learning guides
-Frontend — apps/web
+
+Frontend - apps/web
 React, TypeScript, Vite and React Router handle the interface. Authentication state uses React Context; HTTP, venue-local time conversion and realtime connections have dedicated helpers.
 
 apps/web/src/
@@ -161,9 +162,10 @@ apps/web/src/
 │   ├── realtime.ts         # Ticket-authenticated WebSocket and reconnect handling
 │   └── time.ts             # Venue timezone conversion and safe refresh timing
 └── styles.css              # Responsive application styling
+
 Frontend tests live beside the components/helpers they exercise. UI route gates control navigation, but the API independently enforces authorization. Access tokens stay in memory; reloading requires signing in again.
 
-Backend — apps/api
+**Backend — apps/api**
 NestJS, TypeScript, Prisma and PostgreSQL own authentication, booking decisions and persistence. Controllers expose HTTP routes; services implement business rules; Prisma and database constraints enforce stored-data integrity.
 
 apps/api/
@@ -186,12 +188,16 @@ apps/api/
     ├── test/               # API unit tests compiled for Node's test runner
     ├── bootstrap-admin.ts  # Explicit, development-confirmed administrator creation
     └── seed.ts             # Opt-in synthetic development data
+    
 PostgreSQL is the authority for booking availability. Half-open booking intervals allow adjacent reservations, while a database exclusion constraint prevents overlapping active bookings. State changes and outbox records commit together. Prisma-generated client files and compiled dist/ output are local build artifacts, not committed source.
 
-Realtime and shared contracts
+**Realtime and shared contracts**
 apps/realtime/src/main.rs loads configuration and starts the Rust service.
+
 apps/realtime/src/lib.rs handles authenticated event intake, connection tickets and WebSocket fan-out. This is native WebSocket, not Socket.IO; Rust does not decide whether a booking is valid.
+
 packages/contracts/src/ contains shared TypeScript API/event types; schemas/ and fixtures/ describe and exercise the cross-language event boundary.
+
 There is no Redis dependency and no independently deployed Nest service for each domain.
 How the layers communicate
 The frontend sends an authenticated REST request to the NestJS API.
@@ -201,7 +207,7 @@ The outbox worker delivers that invalidation to the Rust service.
 Rust notifies authenticated browser connections; the frontend refetches the authoritative REST snapshot.
 For the full repository map, see project structure. For page/DOM hierarchy and detailed request/state transitions, see DOM structure and logic flow.
 
-Get started
+**Get started**
 Use the runnable checkout containing this README, package.json and apps/. During isolated feature development it is .worktrees/implementation beneath the project directory. Full setup and environment instructions explain toolchain versions and administrator/demo bootstrap.
 
 npm ci
@@ -222,7 +228,7 @@ npm run test:db
 npm run test:e2e
 See setup before integration tests: they deliberately manipulate synthetic fixture records/outbox rows and refuse non-local or non-_test targets. Unit tests, real PostgreSQL tests, browser tests and hosted deployment are distinct checks.
 
-Team overview
+**Team overview**
 Mariah — Member frontend and UI
 Yvonne — API security and administration
 Rozzie — Database and booking lifecycle
