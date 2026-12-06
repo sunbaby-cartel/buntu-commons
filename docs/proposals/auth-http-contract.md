@@ -20,10 +20,9 @@ documents for the input policy, limitations and required abuse controls.
 The login user object contains only ID, name, email, role and active status; it
 never contains the password hash or authentication version. Authorization still
 checks the current database state for every protected request.
-The current frontend expects registration to return a token and user immediately;
-the API instead returns a generic 202 response for both new and duplicate accounts.
-The frontend must handle that response and send the user to sign in. Its password
-length guidance also needs to match the API's proposed 15-character minimum.
+The frontend handles the generic 202 response for both new and duplicate accounts
+by presenting a neutral confirmation and directing the user to sign in separately.
+Its registration guidance matches the API's proposed 15-character minimum.
 
 Before wiring these into the real application, add persistent account storage,
 review canonical email and unique constraints, set validated token configuration,
