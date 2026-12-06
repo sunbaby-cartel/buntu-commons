@@ -54,7 +54,8 @@ test('account administration HTTP routes require admin and never expose password
     assert.equal(list.headers.get('cache-control'), 'no-store');
     const data = await list.json();
     assert.equal(data.total, 2);
-    assert.deepEqual(Object.keys(data.items[0]), ['id', 'displayName', 'email', 'role', 'active']);
+    assert.deepEqual(Object.keys(data.items[0]), ['id', 'name', 'displayName', 'email', 'role', 'active']);
+    assert.equal(data.items[0].name, data.items[0].displayName);
     assert.equal(JSON.stringify(data).includes('private-'), false);
     assert.equal((await request('?page=0', 'GET', adminToken)).status, 400);
     assert.equal((await request(`/${memberId}`, 'PATCH', memberToken, { role: 'ADMIN' })).status, 403);
