@@ -25,5 +25,7 @@ booking implementation must enforce conflicts transactionally, handle check-in,
 cancellation and clock races, and coordinate outbox events with the realtime
 owner. The current tests use a disposable in-memory database and do not prove
 multi-connection locking, deployment behavior or correctness against another
-member's schema. Without an explicitly configured availability adapter the SQL
-resource store still returns 503 rather than guessing.
+member's schema. An HTTP integration test exercises the draft adapter with an
+authenticated request, including rejection of invalid time ranges. Without an
+explicitly configured availability adapter the SQL resource store still returns
+503 rather than guessing.
