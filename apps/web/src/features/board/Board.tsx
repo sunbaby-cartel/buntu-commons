@@ -14,12 +14,12 @@ export function Board({ browse = false }: { browse?: boolean }) {
     [type, setType] = useState(""),
     [amenity, setAmenity] = useState(""),
     [state, setState] = useState("connecting"),
-    [ready, setReady] = useState(browse),
     [tick, setTick] = useState(0),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [formError, setFormError] = useState("");
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const wasDisconnected = useRef(false);
   const [interval, setIntervalQuery] = useState("");
   const [page, setPage] = useState(1);
   const q = new URLSearchParams({
@@ -30,7 +30,7 @@ export function Board({ browse = false }: { browse?: boolean }) {
     ...(amenity ? { amenity } : {}),
   });
   const { data, error, refresh } = useData<Page<AvailabilityDto>>(
-    ready ? "/resources/availability?" + q.toString() + interval : "",
+    "/resources/availability?" + q.toString() + interval,
     { retainOnRefresh: true, refreshKey: tick },
   );
   const [lastSync, setLastSync] = useState("");
@@ -43,8 +43,10 @@ export function Board({ browse = false }: { browse?: boolean }) {
       getTicket: () => post("/auth/ws-ticket"),
       onState: (s) => {
         setState(s);
-        if (s === "live" || s === "disconnected") {
-          setReady(true);
+        if (s === "disconnected") {
+          wasDisconnected.current = true;
+        } else if (s === "live" && wasDisconnected.current) {
+          wasDisconnected.current = false;
           setTick((t) => t + 1);
         }
       },
@@ -155,6 +157,9 @@ export function Board({ browse = false }: { browse?: boolean }) {
             e.preventDefault();
             setFormError("");
             try {
+              if ((start && !end) || (!start && end)) {
+                throw Error("Select both a start and end time.");
+              }
               if (start && end) {
                 const tz =
                   locations?.find((l) => l.id === locationId)?.timezone ??
@@ -170,6 +175,7 @@ export function Board({ browse = false }: { browse?: boolean }) {
                     encodeURIComponent(en),
                 );
               } else setIntervalQuery("");
+              setPage(1);
               setTick((t) => t + 1);
             } catch (e) {
               setFormError((e as Error).message);
@@ -241,8 +247,27 @@ export function Board({ browse = false }: { browse?: boolean }) {
                   onChange={(e) => setEnd(e.target.value)}
                 />
               </label>
-              <button className="primary">Check availability</button>
+              <button className="primary" type="submit">
+                Check availability
+              </button>
             </>
+          )}
+          {(locationId || type || amenity || start || end || interval) && (
+            <button
+              type="button"
+              onClick={() => {
+                setLocation("");
+                setType("");
+                setAmenity("");
+                setStart("");
+                setEnd("");
+                setIntervalQuery("");
+                setFormError("");
+                setPage(1);
+              }}
+            >
+              Clear
+            </button>
           )}
         </form>
         {formError && (
@@ -252,14 +277,20 @@ export function Board({ browse = false }: { browse?: boolean }) {
         )}
         {error && (
           <p className="error" role="alert">
-            {error} <button onClick={refresh}>Try again</button>
+            {error}{" "}
+            <button type="button" onClick={refresh}>
+              Try again
+            </button>
           </p>
         )}
         {!data && !error && <p className="loading">Finding a little space…</p>}
         {data?.items.length === 0 && (
           <div className="panel">
             <h3>No matching spaces</h3>
-            <p>Try another location or clear your amenity filter.</p>
+            <p className="muted">
+              Try another location, clear your filters, or ask an administrator
+              to add spaces.
+            </p>
           </div>
         )}
         <div className="resource-grid">
@@ -272,7 +303,9 @@ export function Board({ browse = false }: { browse?: boolean }) {
             <button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
               Previous
             </button>
-            <span>Page {page}</span>
+            <span>
+              Page {page} of {Math.max(1, Math.ceil(data.total / data.pageSize))}
+            </span>
             <button
               disabled={page * data.pageSize >= data.total}
               onClick={() => setPage((p) => p + 1)}

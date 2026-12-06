@@ -13,6 +13,7 @@
     "build:web": "npm --prefix apps/web run build",
     "build": "npm run build:api && npm run build:web",
     "test:api": "npm --prefix apps/api test",
-    "test": "npm run test:api"
+    "test:web": "npm --prefix apps/web test",
+    "test": "npm run test:api && npm run test:web"
   }
 }

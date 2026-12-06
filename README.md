@@ -6,14 +6,17 @@ The intended application can help people discover and use shared spaces that pro
 
 ## Project status
 
-This repository currently contains an initial shared foundation:
+This repository contains an initial shared foundation:
 
-- A NestJS API with a public liveness endpoint.
-- A minimal React frontend.
-- Separate package locks, local setup instructions, and API tests.
-- Tested authentication building blocks and a draft account schema for team review.
+- A NestJS API with a public liveness endpoint and independent security components.
+- A responsive React/Vite frontend with theme selection, routing, resource views,
+  bookings UI, staff check-in UI, and administration UI.
+- Separate package locks and local setup instructions.
 
-**Login and registration endpoints, protected routes, bookings, a database, realtime updates, and administration are not implemented yet.** The security components are not connected to HTTP routes or persistent storage; these features will be developed by the team in focused branches.
+**Login and registration HTTP routes, bookings routes, a database-backed catalog,
+realtime integration, and administration routes are not registered in the running
+API yet.** The frontend provides honest loading, error, empty, and disabled states
+for features that do not yet have available backend endpoints.
 
 ## Project structure
 
@@ -86,6 +89,13 @@ From the repository root:
 ```bash
 npm run build
 npm test
+```
+
+Frontend-only checks are also available:
+
+```bash
+npm run build:web
+npm run test:web
 ```
 
 The API tests include the liveness endpoint and the independent password, token,
