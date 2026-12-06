@@ -25,6 +25,9 @@
     "rxjs": "7.8.2",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "@nestjs/cli": { "minimatch": "11.0.10" }
+  },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@nestjs/cli": "12.0.15",
