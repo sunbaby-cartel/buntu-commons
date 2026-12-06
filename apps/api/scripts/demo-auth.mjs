@@ -24,18 +24,24 @@ import { LocationsController, LOCATION_STORE } from '../dist/locations/locations
 import { ResourcesController, RESOURCE_STORE } from '../dist/resources/resources.controller.js';
 import { SqlLocationStore } from '../dist/locations/sql-location-store.js';
 import { SqlResourceStore } from '../dist/resources/sql-resource-store.js';
+import { SqlBookingAvailability } from '../dist/resources/sql-booking-availability.js';
 
 const portText = process.env.BUNTU_DEMO_PORT ?? '3101';
 if (!/^(0|[1-9][0-9]{0,4})$/.test(portText) || Number(portText) > 65535) {
   throw new Error('BUNTU_DEMO_PORT must be a valid port number');
 }
 const catalogEnabled = process.env.BUNTU_DEMO_ENABLE_CATALOG === '1';
+const availabilityEnabled = process.env.BUNTU_DEMO_ENABLE_AVAILABILITY === '1';
 if (process.env.BUNTU_DEMO_ENABLE_CATALOG && !['0', '1'].includes(process.env.BUNTU_DEMO_ENABLE_CATALOG)) {
   throw new Error('BUNTU_DEMO_ENABLE_CATALOG must be 0 or 1');
 }
 if (catalogEnabled && (!process.env.BUNTU_DEMO_ADMIN_EMAIL || !process.env.BUNTU_DEMO_ADMIN_PASSWORD)) {
   throw new Error('Catalog demo requires a sample administrator email and password');
 }
+if (process.env.BUNTU_DEMO_ENABLE_AVAILABILITY && !['0', '1'].includes(process.env.BUNTU_DEMO_ENABLE_AVAILABILITY)) {
+  throw new Error('BUNTU_DEMO_ENABLE_AVAILABILITY must be 0 or 1');
+}
+if (availabilityEnabled && !catalogEnabled) throw new Error('Availability demo requires catalog mode');
 
 const db = new PGlite();
 let app;
@@ -71,6 +77,9 @@ try {
     for (const file of ['account-audit.draft.sql', 'catalog-schema.draft.sql']) {
       await db.exec(await readFile(new URL(`../../../docs/proposals/${file}`, import.meta.url), 'utf8'));
     }
+    if (availabilityEnabled) {
+      await db.exec(await readFile(new URL('../../../docs/proposals/booking-availability.draft.sql', import.meta.url), 'utf8'));
+    }
     const adminStore = new SqlAdminStore(transactions);
     const result = await new AdminBootstrap(adminStore).execute({
       displayName: 'Judith Kerubo', email: process.env.BUNTU_DEMO_ADMIN_EMAIL,
@@ -82,7 +91,7 @@ try {
       { provide: ACCOUNT_ADMINISTRATION, useValue: new AccountAdministration(adminStore) },
       { provide: ACCOUNT_DIRECTORY, useValue: new SqlAccountDirectory(transactions) },
       { provide: LOCATION_STORE, useValue: new SqlLocationStore(db, transactions) },
-      { provide: RESOURCE_STORE, useValue: new SqlResourceStore(db, transactions) },
+      { provide: RESOURCE_STORE, useValue: new SqlResourceStore(db, transactions, availabilityEnabled ? new SqlBookingAvailability(db) : undefined) },
     );
   }
   class DemoModule {}
@@ -93,6 +102,7 @@ try {
   process.stdout.write(`Temporary authentication demo listening at ${await app.getUrl()}/api/v1\n`);
   process.stdout.write('In-memory demo only: data and tokens disappear when the process stops.\n');
   if (catalogEnabled) process.stdout.write('Catalog and sample administrator are enabled for this local demo.\n');
+  if (availabilityEnabled) process.stdout.write('Draft availability is enabled for the temporary demo database only.\n');
 
   let stopping = false;
   const stop = async () => {
