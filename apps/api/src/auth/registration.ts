@@ -8,13 +8,19 @@ export function canonicalEmail(input: unknown): string | null {
   return parsed.success ? parsed.data : null;
 }
 
-export const registrationInput = z.strictObject({
-  displayName: z.string().trim().min(1).max(120),
+const displayName = z.string().trim().min(1).max(120);
+const fields = {
   email,
   password: z.string()
     .refine(value => Array.from(value).length >= 15)
     .refine(value => Buffer.byteLength(value, 'utf8') <= 1024),
-});
+};
+
+// Accept either established API spelling or the frontend's name field, never both.
+export const registrationInput = z.union([
+  z.strictObject({ displayName, ...fields }),
+  z.strictObject({ name: displayName, ...fields }).transform(({ name, ...rest }) => ({ displayName: name, ...rest })),
+]);
 
 /** The implementation must atomically enforce canonical-email uniqueness and create only MEMBER accounts. */
 export interface MemberAccountWriter {
