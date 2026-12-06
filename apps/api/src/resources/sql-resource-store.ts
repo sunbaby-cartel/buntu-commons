@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ResourceDto, ResourceStatus, ResourceType } from '../../../../packages/contracts/dist/index.js';
+import type { LocationDto, ResourceDto, ResourceStatus, ResourceType } from '../../../../packages/contracts/dist/index.js';
 import { catalogAudit, lockActiveAdmin, queueResourceEvent, type CatalogActor } from '../catalog/sql-catalog-common.js';
 import type { SqlExecutor, SqlTransactions } from '../database/sql-executor.js';
 import { AvailabilityUnavailableError } from './availability-unavailable.js';
@@ -10,9 +10,10 @@ import type { availabilityQueryInput } from '../catalog/catalog-inputs.js';
 
 type StoredResource = ResourceDto & { version: number };
 const columns = 'id, location_id AS "locationId", name, type, capacity, amenities, status, version';
-function safe(row: StoredResource): ResourceDto {
+function safe(row: StoredResource, location: LocationDto | undefined = row.location): ResourceDto {
   return { id: row.id, locationId: row.locationId, name: row.name, type: row.type,
-    capacity: row.capacity, amenities: row.amenities, status: row.status };
+    capacity: row.capacity, amenities: row.amenities, status: row.status,
+    ...(location ? { location: { id: location.id, name: location.name, timezone: location.timezone, active: location.active } } : {}) };
 }
 
 /** Provisional store: the optional availability adapter requires an agreed booking model. */
@@ -23,8 +24,10 @@ export class SqlResourceStore implements ResourceStore {
   async list(query: { page: number; pageSize: number; search?: string }) {
     const result = await this.db.query<{ items: ResourceDto[]; total: number }>(
       `WITH matches AS MATERIALIZED (
-         SELECT id, location_id AS "locationId", name, type, capacity, amenities, status FROM catalog_resources
-         WHERE $1 = '' OR position(lower($1) IN lower(name)) > 0
+         SELECT r.id, r.location_id AS "locationId", r.name, r.type, r.capacity, r.amenities, r.status,
+           jsonb_build_object('id', l.id, 'name', l.name, 'timezone', l.timezone, 'active', l.active) AS location
+         FROM catalog_resources r JOIN catalog_locations l ON l.id = r.location_id
+         WHERE $1 = '' OR position(lower($1) IN lower(r.name)) > 0
        ), page AS (SELECT * FROM matches ORDER BY lower(name), id LIMIT $2 OFFSET $3)
        SELECT (SELECT count(*)::integer FROM matches) AS total,
          COALESCE(jsonb_agg(to_jsonb(page) ORDER BY lower(page.name), page.id), '[]'::jsonb) AS items FROM page`,
@@ -34,7 +37,11 @@ export class SqlResourceStore implements ResourceStore {
   }
 
   async find(id: string): Promise<ResourceDto | null> {
-    const result = await this.db.query<StoredResource>(`SELECT ${columns} FROM catalog_resources WHERE id = $1`, [id]);
+    const result = await this.db.query<StoredResource>(
+      `SELECT r.id, r.location_id AS "locationId", r.name, r.type, r.capacity, r.amenities, r.status, r.version,
+         jsonb_build_object('id', l.id, 'name', l.name, 'timezone', l.timezone, 'active', l.active) AS location
+       FROM catalog_resources r JOIN catalog_locations l ON l.id = r.location_id WHERE r.id = $1`, [id],
+    );
     return result.rows[0] ? safe(result.rows[0]) : null;
   }
 
@@ -46,7 +53,7 @@ export class SqlResourceStore implements ResourceStore {
   create(actor: CatalogActor, input: { locationId: string; name: string; type: ResourceType; capacity: number; amenities: string[] }) {
     return this.transactions.withTransaction(async tx => {
       if (!await lockActiveAdmin(tx, actor)) return { kind: 'forbidden' as const };
-      const locations = await tx.query<{ active: boolean }>('SELECT active FROM catalog_locations WHERE id = $1 FOR UPDATE', [input.locationId]);
+      const locations = await tx.query<LocationDto>('SELECT id, name, timezone, active FROM catalog_locations WHERE id = $1 FOR UPDATE', [input.locationId]);
       if (!locations.rows[0]) return { kind: 'not-found' as const };
       if (!locations.rows[0].active) return { kind: 'conflict' as const };
       const inserted = await tx.query<StoredResource>(
@@ -59,7 +66,7 @@ export class SqlResourceStore implements ResourceStore {
       const item = inserted.rows[0];
       await catalogAudit(tx, actor.id, item.id, 'resource.created');
       await queueResourceEvent(tx, item.id, item.locationId, item.version);
-      return { kind: 'ok' as const, resource: safe(item) };
+      return { kind: 'ok' as const, resource: safe(item, locations.rows[0]) };
     });
   }
 
@@ -70,7 +77,7 @@ export class SqlResourceStore implements ResourceStore {
         const reference = await tx.query<{ locationId: string }>('SELECT location_id AS "locationId" FROM catalog_resources WHERE id = $1', [id]);
         if (!reference.rows[0]) return { kind: 'not-found' as const };
         // Keep the same location-before-resource ordering as location updates.
-        await tx.query('SELECT id FROM catalog_locations WHERE id = $1 FOR UPDATE', [reference.rows[0].locationId]);
+        const locations = await tx.query<LocationDto>('SELECT id, name, timezone, active FROM catalog_locations WHERE id = $1 FOR UPDATE', [reference.rows[0].locationId]);
         const found = await tx.query<StoredResource>(`SELECT ${columns} FROM catalog_resources WHERE id = $1 FOR UPDATE`, [id]);
         const old = found.rows[0];
         if (!old) return { kind: 'not-found' as const };
@@ -81,7 +88,7 @@ export class SqlResourceStore implements ResourceStore {
         const status = input.status ?? old.status;
         if (name === old.name && capacity === old.capacity && status === old.status &&
             amenities.length === old.amenities.length && amenities.every((value, index) => value === old.amenities[index])) {
-          return { kind: 'ok' as const, resource: safe(old) };
+          return { kind: 'ok' as const, resource: safe(old, locations.rows[0]) };
         }
         const updated = await tx.query<StoredResource>(
           `UPDATE catalog_resources SET name = $2, capacity = $3, amenities = $4, status = $5,
@@ -91,7 +98,7 @@ export class SqlResourceStore implements ResourceStore {
         const item = updated.rows[0];
         await catalogAudit(tx, actor.id, id, 'resource.updated');
         await queueResourceEvent(tx, id, item.locationId, item.version);
-        return { kind: 'ok' as const, resource: safe(item) };
+        return { kind: 'ok' as const, resource: safe(item, locations.rows[0]) };
       });
     } catch (error) {
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505' &&

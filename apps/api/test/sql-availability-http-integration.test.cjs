@@ -50,6 +50,7 @@ test('authenticated HTTP availability reads the draft booking model without expo
     assert.equal(data.total, 1);
     assert.equal(data.items[0].status, 'RESERVED');
     assert.equal(data.items[0].resource.name, 'Desk 1');
+    assert.equal(data.items[0].resource.location.timezone, 'Africa/Nairobi');
     assert.equal(JSON.stringify(data).includes('judith@example.test'), false);
     const invalid = await fetch(base + '?startsAt=2039-01-01T11:00:00Z', { headers: { authorization: `Bearer ${token}` } });
     assert.equal(invalid.status, 400);

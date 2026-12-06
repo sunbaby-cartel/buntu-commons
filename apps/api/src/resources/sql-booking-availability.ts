@@ -16,7 +16,8 @@ export class SqlBookingAvailability implements BookingAvailability {
       `WITH bounds AS MATERIALIZED (
          SELECT statement_timestamp() AS observed_at, $1::timestamptz AS starts_at, $2::timestamptz AS ends_at
        ), matches AS MATERIALIZED (
-         SELECT r.id, r.location_id, r.name, r.type, r.capacity, r.amenities, r.status
+         SELECT r.id, r.location_id, r.name, r.type, r.capacity, r.amenities, r.status,
+           jsonb_build_object('id', l.id, 'name', l.name, 'timezone', l.timezone, 'active', l.active) AS location
          FROM catalog_resources r JOIN catalog_locations l ON l.id = r.location_id
          WHERE l.active = TRUE AND r.status <> 'ARCHIVED'
            AND ($3::uuid IS NULL OR r.location_id = $3::uuid)
@@ -51,7 +52,7 @@ export class SqlBookingAvailability implements BookingAvailability {
        SELECT (SELECT count(*)::integer FROM matches) AS total,
          COALESCE(jsonb_agg(jsonb_build_object(
            'resource', jsonb_build_object('id', id, 'locationId', location_id, 'name', name, 'type', type,
-             'capacity', capacity, 'amenities', amenities, 'status', status),
+             'capacity', capacity, 'amenities', amenities, 'status', status, 'location', location),
            'status', availability_status, 'nextChangeAt', next_change_at
          ) ORDER BY lower(name), id), '[]'::jsonb) AS items FROM enriched`,
       [query.startsAt ?? null, query.endsAt ?? null, query.locationId ?? null, query.type ?? null,
