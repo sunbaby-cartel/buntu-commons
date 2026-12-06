@@ -81,7 +81,7 @@ export interface AccountDto {
   active: boolean;
 }
 
-export interface LoginResponseDto { accessToken: string }
+export interface LoginResponseDto { accessToken: string; user: UserDto }
 export interface RegistrationResponseDto { message: string }
 export interface ConnectionTicketDto { ticket: string; expiresAt: string }
 

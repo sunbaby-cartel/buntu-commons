@@ -18,7 +18,7 @@ test('authentication HTTP endpoints validate input and do not disclose credentia
   const registration = new Registration({ createMember: async data => {
     if (unavailable) throw new Error('internal database details');
     if (rows.has(data.email)) return 'duplicate';
-    rows.set(data.email, { ...data, id: 'c4c96eb8-2a82-4c28-86e3-84bab8395413', active: true, authVersion: 0 });
+    rows.set(data.email, { ...data, name: data.displayName, role: 'MEMBER', id: 'c4c96eb8-2a82-4c28-86e3-84bab8395413', active: true, authVersion: 0 });
     return 'created';
   } });
   const login = await Login.create({ findByEmail: async email => {
@@ -59,7 +59,10 @@ test('authentication HTTP endpoints validate input and do not disclose credentia
     assert.equal(successful.status, 200);
     assert.equal(successful.headers.get('cache-control'), 'no-store');
     const body = await successful.json();
-    assert.deepEqual(Object.keys(body), ['accessToken']);
+    assert.deepEqual(Object.keys(body).sort(), ['accessToken', 'user']);
+    assert.deepEqual(body.user, { id: 'c4c96eb8-2a82-4c28-86e3-84bab8395413', name: 'Judith Kerubo', email: input.email, role: 'MEMBER', active: true });
+    assert.equal(body.user.passwordHash, undefined);
+    assert.equal(body.user.authVersion, undefined);
     assert.equal((await tokens.verify(body.accessToken)).userId, 'c4c96eb8-2a82-4c28-86e3-84bab8395413');
     limited = true;
     const throttled = await post('login', { email: input.email, password: input.password });

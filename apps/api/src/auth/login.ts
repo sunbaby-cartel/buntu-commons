@@ -2,9 +2,13 @@ import { randomBytes } from 'node:crypto';
 import { AccessTokens } from './access-token.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { canonicalEmail } from './registration.js';
+import type { UserDto } from '../../../../packages/contracts/dist/index.js';
 
 export type LoginAccount = {
   id: string;
+  name: string;
+  email: string;
+  role: UserDto['role'];
   passwordHash: string;
   active: boolean;
   authVersion: number;
@@ -15,7 +19,7 @@ export interface LoginAccountReader {
   findByEmail(email: string): Promise<LoginAccount | null>;
 }
 
-export type LoginResult = { kind: 'success'; accessToken: string } | { kind: 'invalid' };
+export type LoginResult = { kind: 'success'; accessToken: string; user: UserDto } | { kind: 'invalid' };
 
 /** Domain logic only; an HTTP endpoint and persistent adapter are still required. */
 export class Login {
@@ -40,6 +44,8 @@ export class Login {
     const matches = await verifyPassword(password, account?.passwordHash ?? this.dummyHash);
     if (!account || account.active !== true || !matches) return { kind: 'invalid' };
     const accessToken = await this.tokens.issue({ userId: account.id, authVersion: account.authVersion });
-    return { kind: 'success', accessToken };
+    // Explicitly select the public fields; never expose the password hash or auth version.
+    const user: UserDto = { id: account.id, name: account.name, email: account.email, role: account.role, active: true };
+    return { kind: 'success', accessToken, user };
   }
 }
