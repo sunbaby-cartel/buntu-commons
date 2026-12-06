@@ -4,6 +4,9 @@ import { catalogAudit, lockActiveAdmin, queueResourceEvent, type CatalogActor } 
 import type { SqlExecutor, SqlTransactions } from '../database/sql-executor.js';
 import { AvailabilityUnavailableError } from './availability-unavailable.js';
 import type { ResourceStore } from './resources.controller.js';
+import type { BookingAvailability } from './sql-booking-availability.js';
+import type { z } from 'zod';
+import type { availabilityQueryInput } from '../catalog/catalog-inputs.js';
 
 type StoredResource = ResourceDto & { version: number };
 const columns = 'id, location_id AS "locationId", name, type, capacity, amenities, status, version';
@@ -12,9 +15,10 @@ function safe(row: StoredResource): ResourceDto {
     capacity: row.capacity, amenities: row.amenities, status: row.status };
 }
 
-/** Provisional store: availability requires the agreed booking model. */
+/** Provisional store: the optional availability adapter requires an agreed booking model. */
 export class SqlResourceStore implements ResourceStore {
-  constructor(private readonly db: SqlExecutor, private readonly transactions: SqlTransactions) {}
+  constructor(private readonly db: SqlExecutor, private readonly transactions: SqlTransactions,
+    private readonly bookingAvailability?: BookingAvailability) {}
 
   async list(query: { page: number; pageSize: number; search?: string }) {
     const result = await this.db.query<{ items: ResourceDto[]; total: number }>(
@@ -34,8 +38,9 @@ export class SqlResourceStore implements ResourceStore {
     return result.rows[0] ? safe(result.rows[0]) : null;
   }
 
-  async availability(): Promise<never> {
-    throw new AvailabilityUnavailableError();
+  async availability(query: z.output<typeof availabilityQueryInput>) {
+    if (!this.bookingAvailability) throw new AvailabilityUnavailableError();
+    return this.bookingAvailability.list(query);
   }
 
   create(actor: CatalogActor, input: { locationId: string; name: string; type: ResourceType; capacity: number; amenities: string[] }) {
