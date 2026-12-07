@@ -1,0 +1,9 @@
+{
+  "eventId": "00000000-0000-4000-8000-000000000001",
+  "schemaVersion": 1,
+  "resourceId": "00000000-0000-4000-8000-000000000002",
+  "locationId": "00000000-0000-4000-8000-000000000003",
+  "occurredAt": "2026-12-01T10:00:00Z",
+  "resourceVersion": 1,
+  "userEmail": "private@example.test"
+}

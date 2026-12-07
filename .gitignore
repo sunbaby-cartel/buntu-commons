@@ -9,3 +9,19 @@ coverage/
 test-results/
 playwright-report/
 apps/api/src/generated/
+# Local verification state, compiler caches and isolated workspaces
+target/
+.local/
+.superpowers/
+.worktrees/
+
+# Private assistant tooling and internal notes are not submission artifacts.
+superpowers/
+.hermes/
+.claude/
+.codex/
+AGENTS.md
+CLAUDE.md
+
+# Provider-local build and link state
+.vercel/

@@ -11,9 +11,29 @@
     "dev:web": "npm --prefix apps/web run dev",
     "build:api": "npm --prefix apps/api run build",
     "build:web": "npm --prefix apps/web run build",
-    "build": "npm run build:api && npm run build:web",
+    "build": "npm run build:api && npm run build:web && npm run build:realtime",
     "test:api": "npm --prefix apps/api test",
     "test:web": "npm --prefix apps/web test",
-    "test": "npm run test:api && npm run test:web"
+    "test": "npm run test:api && npm run test:web && npm run test:realtime && npm run test:tooling",
+    "install:all": "npm ci && npm run install:api && npm run install:web",
+    "dev": "node scripts/dev.mjs",
+    "dev:realtime": "cargo run --manifest-path apps/realtime/Cargo.toml",
+    "build:realtime": "cargo build --manifest-path apps/realtime/Cargo.toml",
+    "test:realtime": "cargo test --manifest-path apps/realtime/Cargo.toml",
+    "test:tooling": "node --test tests/tooling/*.test.mjs tests/docs.test.mjs tests/workspace.test.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "db:generate": "npm --prefix apps/api run db:generate",
+    "db:deploy": "npm --prefix apps/api run db:migrate",
+    "db:seed": "npm --prefix apps/api run seed",
+    "admin:create": "node apps/api/dist/bootstrap-admin.js",
+    "smoke:booking": "node scripts/smoke-booking.mjs",
+    "capture:demo": "node scripts/capture-demo.mjs",
+    "test:e2e": "npm --prefix apps/api run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "ws": "8.23.1",
+    "prettier": "3.10.1"
   }
 }

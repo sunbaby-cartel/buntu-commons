@@ -10,7 +10,10 @@ function getErrorMessage(data: unknown, status: number): string {
   if (typeof data === "object" && data !== null && "message" in data) {
     const message = (data as { message?: unknown }).message;
     if (typeof message === "string") return message;
-    if (Array.isArray(message) && message.every((item) => typeof item === "string")) {
+    if (
+      Array.isArray(message) &&
+      message.every((item) => typeof item === "string")
+    ) {
       return message.join(", ");
     }
   }
@@ -21,7 +24,11 @@ export async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch("/api/v1" + path, {
+  const base = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(
+    /\/$/,
+    "",
+  );
+  const response = await fetch(base + path, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -36,7 +43,8 @@ export async function request<T>(
     try {
       data = JSON.parse(body);
     } catch {
-      if (response.ok) throw new Error(`Server returned invalid JSON (${response.status})`);
+      if (response.ok)
+        throw new Error(`Server returned invalid JSON (${response.status})`);
     }
   }
 
@@ -51,7 +59,8 @@ export async function request<T>(
     throw new Error(getErrorMessage(data, response.status));
   }
 
-  if (data === undefined) throw new Error(`Server returned an empty response (${response.status})`);
+  if (data === undefined)
+    throw new Error(`Server returned an empty response (${response.status})`);
   return data as T;
 }
 

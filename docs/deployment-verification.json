@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-12-07T20:30:25.536747+00:00",
+  "applicationSource": "449e5c469e1efc8f5af5513c86b74c9431a9b8db",
+  "automated": {
+    "apiCjs": 56,
+    "apiTypescript": 10,
+    "frontend": 20,
+    "rust": 5,
+    "tooling": 9,
+    "total": 100,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "productionE2e": {
+    "reportedTests": 6,
+    "lifecycleFlows": 1,
+    "focusedSubtests": 5,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "publicUrls": {
+    "frontend": "https://buntu-commons-web.vercel.app",
+    "api": "https://buntu-commons-api.vercel.app/api/v1",
+    "realtime": "https://buntu-commons-realtime.onrender.com"
+  },
+  "renderPlan": "free",
+  "paidComputeActivated": false,
+  "limits": [
+    "Render free idle spin-down/cold start",
+    "No hosted CI or load/camera-device acceptance claim"
+  ]
+}

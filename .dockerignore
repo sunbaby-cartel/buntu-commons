@@ -1,0 +1,13 @@
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/target
+**/.git
+**/.local
+**/.vercel
+**/.superpowers
+**/superpowers
+**/.hermes
+**/*.log
+**/browser-profile

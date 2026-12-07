@@ -12,9 +12,12 @@
     "start": "node dist/main.js",
     "dev": "npm run build:contracts && nest start --watch",
     "demo:auth": "npm run build && node scripts/demo-auth.mjs",
-    "test": "npm run build && node --test test/*.test.cjs",
+    "test": "npm run build && node --test --test-concurrency=2 test/*.test.cjs && npm run test:unit",
     "db:migrate": "prisma migrate deploy",
-    "seed": "node dist/seed.js"
+    "seed": "node dist/seed.js",
+    "db:generate": "prisma generate",
+    "test:unit": "node --test src/runtime/*.spec.ts src/bookings/*.spec.ts",
+    "test:e2e": "node --test test/*.e2e-spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",
@@ -33,11 +36,13 @@
   "overrides": {
     "@nestjs/cli": {
       "minimatch": "11.0.10"
-    }
+    },
+    "effect": "3.22.5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@nestjs/cli": "12.0.15",
+    "@nestjs/testing": "^12.6.3",
     "@types/node": "26.6.11",
     "@types/pg": "^8.23.1",
     "typescript": "6.0.3"
