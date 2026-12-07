@@ -9,3 +9,8 @@ coverage/
 test-results/
 playwright-report/
 apps/api/src/generated/
+# Local verification state, compiler caches and isolated workspaces
+target/
+.local/
+.superpowers/
+.worktrees/
