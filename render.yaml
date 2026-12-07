@@ -6,7 +6,7 @@ services:
     branch: Kennedy/Realtime-and-live-board-lead
     dockerfilePath: ./Dockerfile.render
     dockerContext: .
-    plan: starter
+    plan: free
     numInstances: 1
     autoDeployTrigger: 'off'
     healthCheckPath: /health/live
