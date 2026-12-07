@@ -13,7 +13,10 @@ config({
 
 const { port, host } = resolveApiSettings();
 
-const app = await NestFactory.create(AppModule);
-configureApp(app, process.env.WEB_ORIGIN ?? "http://localhost:5173");
-app.enableShutdownHooks();
-await app.listen(port, host);
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  configureApp(app, process.env.WEB_ORIGIN ?? "http://localhost:5173");
+  app.enableShutdownHooks();
+  await app.listen(port, host);
+}
+void bootstrap();
