@@ -42,11 +42,10 @@ async fn provider_port_overrides_local_port_and_serves_health() {
             .get(format!("http://127.0.0.1:{provider}/health/live"))
             .send()
             .await
+            && r.status().is_success()
         {
-            if r.status().is_success() {
-                healthy = true;
-                break;
-            }
+            healthy = true;
+            break;
         }
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }

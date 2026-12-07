@@ -12,7 +12,7 @@
     "start": "node dist/main.js",
     "dev": "npm run build:contracts && nest start --watch",
     "demo:auth": "npm run build && node scripts/demo-auth.mjs",
-    "test": "npm run build && node --test test/*.test.cjs && npm run test:unit",
+    "test": "npm run build && node --test --test-concurrency=2 test/*.test.cjs && npm run test:unit",
     "db:migrate": "prisma migrate deploy",
     "seed": "node dist/seed.js",
     "db:generate": "prisma generate",
