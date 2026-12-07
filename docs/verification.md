@@ -1,6 +1,21 @@
 # Verification — 7 December 2026
 
-Machine-readable, sanitized evidence: [verification-evidence.json](verification-evidence.json). Raw logs, generated passwords and connection metadata remain ignored locally. This is actual execution evidence, not example stdout or a hosted-deployment claim.
+## Current deployed acceptance
+
+- `npm test`: **100/100 passed** — 66 API (56 CJS security/domain/runtime cases plus 10 TypeScript unit cases), 20 frontend, 5 Rust and 9 tooling cases. No failed, cancelled or skipped tests in the completed bounded run.
+- `npm run test:e2e` against the public Vercel/Render services: **6/6 reported tests passed**, one real lifecycle flow with five focused subtests, zero failures/skips/cancellations. Demonstrated 201 + 409 booking exclusion, member/staff/admin boundaries, two authenticated realtime clients, arrival-token/replay checks and checkout → AVAILABLE.
+- Frontend TypeScript/Vite build passed; strict Rust Clippy (`--all-targets -- -D warnings`) passed; the provider-port process regression passed after its lint cleanup.
+- Public frontend, API database readiness and Rust health returned 200. API CORS permits the deployed frontend origin. Render dashboard reports the Free service Live; no card or paid compute was added.
+- Deployed application source: `449e5c469e1efc8f5af5513c86b74c9431a9b8db`. Subsequent changes are documentation, free-plan declaration, test-runner resource bounds and test lint cleanup, not business/runtime behavior changes.
+- The initial unbounded all-files API run cancelled resource-heavy PGlite fixtures. Running those fixtures with two concurrent files completed all 56 CJS cases; no fixture or assertion was removed.
+
+[Live URLs and exact deployment steps](../DEPLOYMENT.md) · [Individual contributions](../CONTRIBUTIONS.md) · [Editable submission report](submission.md)
+
+## Earlier local integration snapshot
+
+The following original 83-test acceptance and screenshot metadata are retained as historical integration evidence. They are not the current suite totals or an independent hosted CI run.
+
+Machine-readable, sanitized evidence: [verification-evidence.json](verification-evidence.json). Raw logs, generated passwords and connection metadata remain ignored locally. This is actual execution evidence, not example stdout; hosted acceptance is recorded separately above.
 
 ## Automated acceptance
 

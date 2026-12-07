@@ -2,6 +2,24 @@
 
 A coworking and learning-hub capstone: members reserve desks/rooms, staff verify arrivals and checkout, administrators manage accounts and spaces, and an authenticated Rust service keeps availability boards current. The project supports **SDG 9 — Industry, Innovation and Infrastructure** through shared access to productive learning/work facilities.
 
+
+## Live application
+
+| Component | Public URL |
+|---|---|
+| React frontend | https://buntu-commons-web.vercel.app |
+| NestJS API base | https://buntu-commons-api.vercel.app/api/v1 |
+| API database readiness | https://buntu-commons-api.vercel.app/api/v1/health/ready |
+| Rust realtime health | https://buntu-commons-realtime.onrender.com/health/live |
+| Authenticated WebSocket | `wss://buntu-commons-realtime.onrender.com/ws` |
+
+Current offline acceptance: **100/100 tests passed** (66 API, 20 frontend, 5 Rust, 9 tooling); frontend build and strict Clippy passed.
+
+Verified on 7 December 2026 against application source `449e5c469e1efc8f5af5513c86b74c9431a9b8db`: the public production TypeScript e2e flow passed all six reported tests (parent plus five focused subtests), exercising the real Supabase-backed booking lifecycle and two authenticated WebSocket clients. WebSocket connections require a single-use API-issued ticket; opening the URL without authentication is not an acceptance test.
+
+**Demo hosting limit:** the Render instance uses Free compute, not an always-on paid instance. It can sleep after 15 minutes without inbound traffic and take about a minute to wake. Open its health URL before demonstrating realtime behavior. Data remains in Supabase; bookings are not stored in the container filesystem. See [deployment details](DEPLOYMENT.md).
+
+
 ## Integration status — 7 December 2026
 
 | Area                   | Evidence / boundary                                                                                                                  |
@@ -133,7 +151,7 @@ apps/
 └── realtime/
     ├── Cargo.toml / Cargo.lock
     ├── src/main.rs / src/lib.rs
-    └── tests/security.rs
+    └── tests/                  # Security and provider-port health acceptance
 packages/contracts/             # DTOs, JSON event schema and fixtures
 scripts/                        # Coordinated dev, smoke, captures, docs checking
 docs/                           # All guides, learning records and screenshots
@@ -159,9 +177,9 @@ Keep feature work scoped, coordinate shared contracts, run owned tests plus the 
 
 ## Hosting and remaining boundaries
 
-Vercel can host the static frontend; the existing database remains on Supabase. For the fastest path retaining the verified architecture, run Nest/outbox and Rust as persistent services behind HTTPS/WSS. Current Vercel also supports WebSockets and background workers, but this native Rust/in-memory fan-out topology is **not** an already-validated all-Vercel deployment. [Current official guidance and configuration details](docs/hosting.md).
+The frontend and request-driven NestJS API are deployed as separate Vercel projects. One Render Free web-service container supervises Rust and the standalone Node outbox worker. Both use the existing Supabase database with verified TLS. The Vercel API does not run the continuous outbox loop.
 
-Not claimed: remote deployment, hosted CI, real camera-device acceptance, horizontal fan-out correctness, managed-provider load capacity, or production readiness. No paid resources were created. The team must choose and validate a production topology and rotate demo credentials before launch.
+The public production e2e flow is verified; hosted CI, physical camera-device acceptance, horizontal fan-out and load capacity are not claimed. Free Render compute may sleep and is suitable for this capstone demonstration, not an uptime guarantee. No paid Render instance or card was added. [Deployment runbook](DEPLOYMENT.md) · [Individual contributions](CONTRIBUTIONS.md) · [Submission report](docs/submission.md).
 
 ## License and acknowledgement
 

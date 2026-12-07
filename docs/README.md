@@ -14,3 +14,10 @@
 10. [Dependencies and installation decisions](dependencies.md)
 
 Older design, authentication demos and SQL proposal documents preserve the team's foundation work. Their “not yet wired” statements describe that earlier phase, not the present composed AppModule. Draft SQL proposal files and the alternative migration directory are not the deployed migration source. Use the current setup/API/model guides above when running the integrated application.
+
+## Capstone submission
+
+- [Deployment runbook and live URLs](../DEPLOYMENT.md)
+- [Individual contributions](../CONTRIBUTIONS.md)
+- [Shared submission report](submission.md)
+- [Editable Word report](submission/Buntu-Commons-Capstone-Submission.docx)

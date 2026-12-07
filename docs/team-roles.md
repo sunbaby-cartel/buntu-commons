@@ -136,3 +136,7 @@ Each person owns their section's tests, explanations and documentation. Swalha c
 - Use development databases for application changes and separate disposable databases for integration tests.
 - Maintain reproducible test commands and verified results in [verification](verification.md).
 - Agree names, timelines and any workload adjustments as a team; no deadlines are implied by this document.
+
+## Delivered contribution statements
+
+The assignment of coordination roles above is distinct from commit authorship. The final [individual contribution statements](../CONTRIBUTIONS.md) identify actual implementations and shared integration credit. Use the [submission report](submission.md) for each member’s individual upload.

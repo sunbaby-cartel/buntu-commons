@@ -1,5 +1,10 @@
 # Hosting guidance — checked 2026-12-07
 
+## Current deployed configuration — 7 December 2026
+
+The frontend and request-driven API are deployed to separate Vercel projects. One Render **Free** Docker web service runs Rust and the standalone Node outbox worker; Supabase remains the database. Public production lifecycle verification passed, including two authenticated realtime clients. The free instance can sleep; this is not an always-on hosting guarantee. Use the [deployment runbook](../DEPLOYMENT.md) for the exact current settings, URLs and operating limits. The architecture guidance below provides context rather than a separate deployment receipt.
+
+
 ## Recommended capstone topology
 
 | Component                          | Suggested placement                                      | Current evidence                                                           |
