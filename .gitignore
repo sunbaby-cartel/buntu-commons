@@ -14,3 +14,11 @@ target/
 .local/
 .superpowers/
 .worktrees/
+
+# Private assistant tooling and internal notes are not submission artifacts.
+superpowers/
+.hermes/
+.claude/
+.codex/
+AGENTS.md
+CLAUDE.md

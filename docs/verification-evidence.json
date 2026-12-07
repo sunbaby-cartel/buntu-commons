@@ -1,0 +1,154 @@
+{
+  "verifiedAt": "2026-12-07T17:46:14.995405+00:00",
+  "automatedTests": {
+    "api": 53,
+    "frontend": 20,
+    "rust": 4,
+    "tooling": 6,
+    "total": 83
+  },
+  "hostedSmokeChecks": [
+    {
+      "check": "API liveness",
+      "status": 200
+    },
+    {
+      "check": "Supabase-backed API readiness",
+      "status": 200
+    },
+    {
+      "check": "Rust liveness",
+      "status": 200
+    },
+    {
+      "check": "Resources require login",
+      "status": 401
+    },
+    {
+      "check": "Frontend document",
+      "status": 200
+    },
+    {
+      "check": "admin demo login",
+      "status": 200
+    },
+    {
+      "check": "staff demo login",
+      "status": 200
+    },
+    {
+      "check": "member demo login",
+      "status": 200
+    },
+    {
+      "check": "Live availability from Supabase",
+      "status": 200
+    },
+    {
+      "check": "Member cannot administer accounts",
+      "status": 403
+    },
+    {
+      "check": "Staff cannot administer accounts",
+      "status": 403
+    },
+    {
+      "check": "Administrator can list accounts",
+      "status": 200
+    },
+    {
+      "check": "Member bookings",
+      "status": 200
+    },
+    {
+      "check": "Single-use realtime ticket",
+      "status": 200
+    },
+    {
+      "check": "Authenticated Rust WebSocket ready",
+      "status": "ready"
+    },
+    {
+      "check": "Real Supabase concurrent overlap exclusion",
+      "status": "201 + 409"
+    },
+    {
+      "check": "Transactional outbox \u2192 Rust \u2192 two authenticated clients",
+      "status": "resource.changed received"
+    },
+    {
+      "check": "Owner arrival token, staff permission and duplicate-scan protection",
+      "status": "verified"
+    },
+    {
+      "check": "Staff checkout releases the remaining interval",
+      "status": "COMPLETED \u2192 AVAILABLE"
+    }
+  ],
+  "tlsUtc": {
+    "tlsEncrypted": true,
+    "tlsAuthorized": true,
+    "timezone": "UTC",
+    "requestedInstantsMatch": true,
+    "completedSyntheticBooking": true
+  },
+  "browser": {
+    "syntheticVenueOnly": true,
+    "browserPageErrors": 0,
+    "capturePasses": 2,
+    "reproducible": true,
+    "viewports": [
+      {
+        "name": "desktop-board",
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "sha256": "af71fa8111439757ea2fb6f82578fd177ac2394645e9b635c2e0529450f0f4ff",
+        "imagePixels": [1440, 2021],
+        "bytes": 534680
+      },
+      {
+        "name": "tablet-board",
+        "width": 1024,
+        "height": 768,
+        "dpr": 1,
+        "sha256": "ad1f35ee3fd1dd1f6b99e920f78088c4eed0872598d13d76547dd9e5f7ae81c8",
+        "imagePixels": [1024, 2426],
+        "bytes": 465394
+      },
+      {
+        "name": "mobile-board",
+        "width": 390,
+        "height": 844,
+        "dpr": 3,
+        "sha256": "7cb90eb731757b04434ea185c50106fe0d77d6cf2d23b78efb52f868cac32e5a",
+        "imagePixels": [1170, 12732],
+        "bytes": 2148423
+      }
+    ],
+    "stabilization": "Reduced motion; capture-session-only animation/caret CSS; display clock fixed to actual run start. Real network/data, no source/UI mockups."
+  },
+  "frontendCleanBuild": {
+    "noRootEnv": true,
+    "noServerCredentials": true,
+    "rootNpmCi": true,
+    "webNpmCi": true,
+    "frontendOnlyBuild": true
+  },
+  "limits": [
+    "No production deployment",
+    "No hosted CI run",
+    "No physical camera acceptance",
+    "No load/horizontal-scale claim"
+  ],
+  "executableCheckpoint": "bb68ee50b5bc188cce951d46c1bab68fe79110f7",
+  "codeReview": {
+    "critical": 0,
+    "important": 0,
+    "minor": 1,
+    "minorResolved": true,
+    "fixCheckpoint": "bb68ee5",
+    "regressionTests": 3,
+    "postFixHostedSmokePassed": true
+  }
+}
