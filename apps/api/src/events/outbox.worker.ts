@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { z } from "zod";
+import { outboxAutoStart } from "../runtime/deployment-settings.js";
 export const eventSchema = z
   .object({
     eventId: z.string().uuid(),
@@ -18,7 +19,7 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
   private stopped = false;
   constructor(private db: PrismaService) {}
   onModuleInit() {
-    if (process.env.OUTBOX_DISABLED !== "true")
+    if (outboxAutoStart())
       this.timer = setInterval(() => {
         void this.deliverBatch(new Date()).catch(() =>
           console.error("outbox_tick_failed"),

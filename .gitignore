@@ -22,3 +22,6 @@ superpowers/
 .codex/
 AGENTS.md
 CLAUDE.md
+
+# Provider-local build and link state
+.vercel/

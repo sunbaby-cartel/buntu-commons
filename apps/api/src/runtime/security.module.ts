@@ -31,7 +31,10 @@ import {
 class RuntimeSqlDatabase extends PostgresDatabase implements OnModuleDestroy {
   private readonly ownedPool: Pool;
   constructor() {
-    const pool = new Pool({ ...connectionConfig(), max: 2 });
+    const pool = new Pool({
+      ...connectionConfig(),
+      max: process.env.VERCEL === "1" ? 1 : 2,
+    });
     super(pool);
     this.ownedPool = pool;
   }
