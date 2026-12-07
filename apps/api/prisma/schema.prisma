@@ -1,6 +1,8 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -11,6 +13,7 @@ enum AccountRole {
   MEMBER
   STAFF
   ADMIN
+  @@map("Role")
 }
 
 enum ResourceType {
@@ -63,13 +66,14 @@ model Resource {
   capacity   Int            @default(1)
   amenities  String[]
   status     ResourceStatus @default(ACTIVE)
-  version    Int            @default(1)
+  version    Int            @default(0)
   createdAt  DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
   location   Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
   bookings   Booking[]
 
   @@index([locationId])
+  @@unique([locationId, name])
 }
 
 model Booking {
@@ -92,14 +96,14 @@ model Booking {
 }
 
 model CheckInToken {
-  id        String    @id @default(uuid()) @db.Uuid
+  id        String    @unique @default(uuid()) @db.Uuid
   bookingId String    @db.Uuid
-  tokenHash String    @unique
+  tokenHash String    @id @map("hash")
   expiresAt DateTime  @db.Timestamptz(3)
-  usedAt    DateTime? @db.Timestamptz(3)
-  revokedAt DateTime? @db.Timestamptz(3)
+  usedAt    DateTime? @map("consumedAt") @db.Timestamptz(3)
+  revoked   Boolean   @default(false)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
 
   @@index([bookingId])
 }
@@ -114,4 +118,21 @@ model OutboxEvent {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([deliveredAt, nextAttemptAt])
+}
+
+model WsTicket {
+ hash String @id
+ userId String @db.Uuid
+ authVersion Int @default(0)
+ expiresAt DateTime @db.Timestamptz(3)
+ consumedAt DateTime? @db.Timestamptz(3)
+}
+model RuntimeAudit {
+ id String @id @default(uuid()) @db.Uuid
+ actorId String @db.Uuid
+ targetId String @db.Uuid
+ action String
+ metadata Json @default("{}")
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ @@map("BuntuRuntimeAudit")
 }

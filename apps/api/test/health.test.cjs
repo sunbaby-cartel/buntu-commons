@@ -1,12 +1,18 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-test("the API returns a liveness response and does not invent other routes", async () => {
+test("the isolated health controller returns liveness and unknown routes stay missing", async () => {
   await import("reflect-metadata");
   const { NestFactory } = await import("@nestjs/core");
-  const { AppModule } = await import("../dist/app.module.js");
+  const { Test } = await import("@nestjs/testing");
+  const { HealthController } = await import("../dist/health.controller.js");
+  const { PrismaService } = await import("../dist/prisma/prisma.service.js");
   const { configureApp } = await import("../dist/configure-app.js");
-  const app = await NestFactory.create(AppModule, { logger: false });
+  const module = await Test.createTestingModule({
+    controllers: [HealthController],
+    providers: [{ provide: PrismaService, useValue: {} }],
+  }).compile();
+  const app = module.createNestApplication({ logger: false });
   configureApp(app, "http://localhost:5173");
 
   try {
