@@ -16,7 +16,8 @@
     "db:migrate": "prisma migrate deploy",
     "seed": "node dist/seed.js",
     "db:generate": "prisma generate",
-    "test:unit": "node --test src/runtime/*.spec.ts src/bookings/*.spec.ts"
+    "test:unit": "node --test src/runtime/*.spec.ts src/bookings/*.spec.ts",
+    "test:e2e": "node --test test/*.e2e-spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",

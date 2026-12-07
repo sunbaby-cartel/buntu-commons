@@ -28,7 +28,8 @@
     "db:seed": "npm --prefix apps/api run seed",
     "admin:create": "node apps/api/dist/bootstrap-admin.js",
     "smoke:booking": "node scripts/smoke-booking.mjs",
-    "capture:demo": "node scripts/capture-demo.mjs"
+    "capture:demo": "node scripts/capture-demo.mjs",
+    "test:e2e": "npm --prefix apps/api run test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

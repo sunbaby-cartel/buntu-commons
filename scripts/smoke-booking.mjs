@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { collectBookingCreates } from "./booking-outcomes.mjs";
 import { runSmoke } from "./smoke.mjs";
 import WebSocket from "ws";
@@ -11,7 +12,7 @@ const origin =
 const realtime = process.env.REALTIME_URL || "http://127.0.0.1:3002";
 const locationId = "00000000-0000-4000-8000-00000000a001",
   resourceId = "00000000-0000-4000-8000-00000000b004";
-async function main() {
+export async function runBookingSmoke() {
   if (process.env.SMOKE_ALLOW_DEMO_WRITES !== "true")
     throw Error(
       "Explicit SMOKE_ALLOW_DEMO_WRITES=true is required; writes are limited to the synthetic demo venue",
@@ -180,23 +181,17 @@ async function main() {
       check: "Staff checkout releases the remaining interval",
       status: "COMPLETED → AVAILABLE",
     });
-    console.log(
-      JSON.stringify(
-        {
-          target: "Supabase via verified TLS; existing data not reset",
-          syntheticWriteScope: {
-            locationId,
-            resourceId,
-            bookingId,
-            requestedStartsAt: body.startsAt,
-            requestedEndsAt: body.endsAt,
-          },
-          checks,
-        },
-        null,
-        2,
-      ),
-    );
+    return {
+      target: "Supabase via verified TLS; existing data not reset",
+      syntheticWriteScope: {
+        locationId,
+        resourceId,
+        bookingId,
+        requestedStartsAt: body.startsAt,
+        requestedEndsAt: body.endsAt,
+      },
+      checks,
+    };
   } finally {
     for (const ws of sockets) ws.close();
     if (!finished)
@@ -219,7 +214,14 @@ async function main() {
       }
   }
 }
-main().catch((e) => {
-  console.error(e.message);
-  process.exitCode = 1;
-});
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  runBookingSmoke()
+    .then((receipt) => console.log(JSON.stringify(receipt, null, 2)))
+    .catch((e) => {
+      console.error(e.message);
+      process.exitCode = 1;
+    });
+}
