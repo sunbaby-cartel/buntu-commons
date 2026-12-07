@@ -1,0 +1,28 @@
+FROM rust:1.98.1-bookworm AS rust-build
+WORKDIR /build
+ENV CARGO_BUILD_JOBS=2
+COPY apps/realtime/ apps/realtime/
+COPY packages/contracts/ packages/contracts/
+RUN cargo build --locked --release --manifest-path apps/realtime/Cargo.toml
+
+FROM node:26.7.0-bookworm-slim AS api-build
+WORKDIR /app
+COPY apps/api/package.json apps/api/package-lock.json apps/api/
+RUN npm --prefix apps/api ci --include=dev
+COPY apps/api/ apps/api/
+COPY packages/contracts/ packages/contracts/
+RUN npm --prefix apps/api run build && npm --prefix apps/api prune --omit=dev
+
+FROM node:26.7.0-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production REALTIME_HOST=0.0.0.0
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=api-build /app/apps/api/package.json apps/api/package.json
+COPY --from=api-build /app/apps/api/node_modules apps/api/node_modules
+COPY --from=api-build /app/apps/api/dist apps/api/dist
+COPY --from=api-build /app/apps/api/certs apps/api/certs
+COPY --from=api-build /app/packages/contracts/dist packages/contracts/dist
+COPY --from=rust-build /build/apps/realtime/target/release/buntu-commons-realtime bin/realtime
+COPY scripts/render-start.mjs scripts/render-start.mjs
+USER node
+CMD ["node","scripts/render-start.mjs"]

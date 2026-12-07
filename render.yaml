@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: buntu-commons-realtime
+    runtime: docker
+    repo: https://github.com/sunbaby-cartel/buntu-commons
+    branch: Kennedy/Realtime-and-live-board-lead
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health/live
+    envVars:
+      - key: REALTIME_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: '10000'
+      - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: API_INTERNAL_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: REALTIME_URL
+        sync: false
