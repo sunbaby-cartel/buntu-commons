@@ -74,9 +74,14 @@ test('catalog HTTP routes use authenticated roles and transactional SQL stores',
     const createdResource = await request('resources', 'POST', adminToken, resourceInput);
     assert.equal(createdResource.status, 201);
     const resource = await createdResource.json();
+    assert.equal(resource.location.name, 'Nairobi Hub');
+    assert.equal(resource.location.timezone, 'Africa/Nairobi');
     const list = await request('resources', 'GET', memberToken);
     assert.equal(list.status, 200);
     assert.equal((await list.json()).items[0].id, resource.id);
+    const detail = await request(`resources/${resource.id}`, 'GET', memberToken);
+    assert.equal(detail.status, 200);
+    assert.equal((await detail.json()).location.active, true);
     assert.equal((await request('resources/availability', 'GET', memberToken)).status, 503);
     assert.equal((await request(`resources/${resource.id}`, 'DELETE', adminToken)).status, 200);
     const events = (await db.query('SELECT payload FROM catalog_outbox_events ORDER BY created_at, event_id')).rows;

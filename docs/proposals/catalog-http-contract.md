@@ -26,6 +26,9 @@ adapter returns `503` until real booking-based availability exists. Invalid inpu
 produces `400`; missing or invalid credentials produce `401`; insufficient role
 produces `403`. The current draft uses `404` for missing records and `409` for
 conflicts reported by a store. All of these choices require team review.
+Resource responses include the associated location's ID, name, time zone and
+active state so the frontend can display the correct local time and recognize an
+inactive location. Additional database fields are not exposed.
 
 Before these routes are usable, Members 2–4 need to agree database schemas,
 visibility of inactive/archived data, transactional authorization, audit events,

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../app/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
@@ -9,12 +9,19 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState<"name" | "email" | "password" | null>(null);
   const [pending, setPending] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const auth = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const registrationSubmitted = !register && location.state?.registrationSubmitted === true;
 
   useEffect(() => {
     setError("");
+    setInvalidField(null);
     setPending(false);
     setPassword("");
   }, [register]);
@@ -27,30 +34,46 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     const trimmedEmail = email.trim();
     if (register && !trimmedName) {
       setError("Please enter your name.");
+      setInvalidField("name");
+      nameRef.current?.focus();
       return;
     }
     if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
       setError("Please enter a valid email address.");
+      setInvalidField("email");
+      emailRef.current?.focus();
       return;
     }
     if (!password) {
       setError("Please enter your password.");
+      setInvalidField("password");
+      passwordRef.current?.focus();
       return;
     }
-    if (register && password.length < 10) {
-      setError("Password must be at least 10 characters.");
+    if (register && Array.from(password).length < 15) {
+      setError("Password must be at least 15 characters.");
+      setInvalidField("password");
+      passwordRef.current?.focus();
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 1024) {
+      setError("Password is too long. Try a shorter one.");
+      setInvalidField("password");
+      passwordRef.current?.focus();
       return;
     }
 
     setPending(true);
     setError("");
+    setInvalidField(null);
     try {
       if (register) {
         await auth.register(trimmedName, trimmedEmail, password);
+        navigate("/login", { replace: true, state: { registrationSubmitted: true } });
       } else {
         await auth.login(trimmedEmail, password);
+        navigate("/board");
       }
-      navigate("/board");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Authentication failed.");
     } finally {
@@ -58,7 +81,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     }
   }
 
-  const showSignInHint = register && /already exists/i.test(error);
+  function clearFieldError(field: "name" | "email" | "password") {
+    if (invalidField === field) {
+      setInvalidField(null);
+      setError("");
+    }
+  }
 
   return (
     <section className="auth-layout">
@@ -81,36 +109,42 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             ? "Create your member account to reserve desks and rooms."
             : "Sign in to find your next space."}
         </p>
+        {registrationSubmitted && (
+          <p role="status" className="notice">
+            If your details were eligible, your registration was received. You can try signing in.
+          </p>
+        )}
         <form className="auth-form" noValidate onSubmit={handleValidSubmit}>
           {register && (
             <label>
               Your name
-              <input required maxLength={120} placeholder="e.g. Amina Okafor"
-                value={name} onChange={(event) => setName(event.target.value)}
+              <input ref={nameRef} name="name" required maxLength={120} placeholder="e.g. Judith Kerubo"
+                aria-invalid={invalidField === "name"} aria-describedby={invalidField === "name" ? "auth-form-error" : undefined}
+                value={name} onChange={(event) => { setName(event.target.value); clearFieldError("name"); }}
                 autoComplete="name" disabled={pending} />
             </label>
           )}
           <label>
             Email
-            <input type="email" required maxLength={254} placeholder="you@example.com"
-              value={email} onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email" disabled={pending} />
+            <input ref={emailRef} name="email" type="email" required maxLength={254} placeholder="you@example.com"
+              aria-invalid={invalidField === "email"} aria-describedby={invalidField === "email" ? "auth-form-error" : undefined}
+              value={email} onChange={(event) => { setEmail(event.target.value); clearFieldError("email"); }}
+              autoComplete="username" spellCheck={false} disabled={pending} />
           </label>
           <label>
             Password
-            <input type="password" required minLength={register ? 10 : 1} maxLength={128}
-              placeholder={register ? "At least 10 characters" : "Enter your password"}
-              value={password} onChange={(event) => setPassword(event.target.value)}
+            <input ref={passwordRef} name="password" type="password" required minLength={register ? 15 : 1} maxLength={1024}
+              placeholder={register ? "At least 15 characters" : "Enter your password"}
+              aria-invalid={invalidField === "password"}
+              aria-describedby={[register ? "password-guidance" : null, invalidField === "password" ? "auth-form-error" : null].filter(Boolean).join(" ") || undefined}
+              value={password} onChange={(event) => { setPassword(event.target.value); clearFieldError("password"); }}
               autoComplete={register ? "new-password" : "current-password"}
               disabled={pending} />
           </label>
-          {register && <p className="field-hint">Use at least 10 characters.</p>}
+          {register && <p id="password-guidance" className="field-hint">Use at least 15 characters.</p>}
           <div className="auth-feedback" aria-live="polite">
             {error && (
-              <p role="alert" className="error auth-error">
-                <span>{error}</span>
-                {showSignInHint && <> <Link to="/login">Sign in instead</Link></>}
-              </p>
+              <p id="auth-form-error" className="error auth-error">{error}</p>
             )}
           </div>
           <button className="primary" type="submit" disabled={pending} aria-busy={pending}>

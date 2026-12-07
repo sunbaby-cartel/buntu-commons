@@ -29,7 +29,9 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 }
 function safe(resource: Resource): Resource {
   return { id: resource.id, locationId: resource.locationId, name: resource.name, type: resource.type,
-    capacity: resource.capacity, amenities: resource.amenities, status: resource.status };
+    capacity: resource.capacity, amenities: resource.amenities, status: resource.status,
+    ...(resource.location ? { location: { id: resource.location.id, name: resource.location.name,
+      timezone: resource.location.timezone, active: resource.location.active } } : {}) };
 }
 function result(result: WriteResult): Resource {
   if (result.kind === 'ok') return safe(result.resource);

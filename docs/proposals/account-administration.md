@@ -5,6 +5,8 @@ disposable in-memory PostgreSQL in isolated applications; they are not connected
 to the running API or a persistent database. The proposed `GET /api/v1/users` route lists accounts with bounded
 pagination and optional search; `PATCH /api/v1/users/:id` changes the role or
 active status. Both require an administrator, and responses omit password hashes.
+The account listing returns `name` for the frontend and the existing
+`displayName` alias; both carry the same value during the contract transition.
 The database directory must recheck the actor and restrict the returned data.
 The rules propose that only an active administrator can
 change an account's role or active status. It rechecks the actor's current role,

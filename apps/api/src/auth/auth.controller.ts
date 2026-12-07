@@ -39,6 +39,6 @@ export class AuthController {
     }
     const result = await this.login.execute(parsed.data.email, parsed.data.password);
     if (result.kind !== 'success') throw new UnauthorizedException('Invalid credentials');
-    return { accessToken: result.accessToken };
+    return { accessToken: result.accessToken, user: result.user };
   }
 }

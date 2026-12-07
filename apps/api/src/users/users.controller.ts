@@ -37,7 +37,7 @@ export class UsersController {
     const result = await this.directory.list(request.user, params.data);
     if (result.kind === 'forbidden') throw new ForbiddenException();
     return {
-      items: result.items.map(item => ({ id: item.id, displayName: item.displayName,
+      items: result.items.map(item => ({ id: item.id, name: item.displayName, displayName: item.displayName,
         email: item.email, role: item.role, active: item.active })),
       total: result.total, page: params.data.page, pageSize: params.data.pageSize,
     };

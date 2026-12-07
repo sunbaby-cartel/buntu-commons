@@ -62,6 +62,7 @@ test('administrator HTTP routes enforce roles using a disposable PostgreSQL data
     const directory = await list.json();
     assert.equal(directory.total, 1);
     assert.equal(directory.items[0].email, 'peter@example.test');
+    assert.equal(directory.items[0].name, 'Peter Onyango');
     assert.equal(directory.items[0].passwordHash, undefined);
     assert.equal((await request(`users/${adminId}`, 'PATCH', adminToken, { active: false })).status, 409);
     assert.equal((await request(`users/${memberId}`, 'PATCH', adminToken, { active: false })).status, 200);

@@ -32,6 +32,7 @@ test('resource SQL operations protect writes, maintain versions and avoid invent
     assert.equal((await resources.create(member, input)).kind, 'forbidden');
     const created = await resources.create(admin, input);
     assert.equal(created.kind, 'ok');
+    assert.deepEqual(created.resource.location, location);
     assert.equal((await resources.create(admin, { ...input, name: 'desk 1' })).kind, 'conflict');
     const second = await resources.create(admin, { ...input, name: 'Desk 2' });
     assert.equal((await resources.update(admin, second.resource.id, { name: 'DESK 1' })).kind, 'conflict');
@@ -45,6 +46,7 @@ test('resource SQL operations protect writes, maintain versions and avoid invent
     assert.equal(JSON.stringify(events).includes('judith@example.test'), false);
     await assert.rejects(resources.availability(), AvailabilityUnavailableError);
     await locations.update(admin, location.id, { active: false });
+    assert.equal((await resources.find(created.resource.id)).location.active, false);
     assert.equal((await resources.create(admin, { ...input, name: 'Desk 3' })).kind, 'conflict');
     await db.exec('DROP TABLE catalog_outbox_events');
     await assert.rejects(resources.update(admin, second.resource.id, { capacity: 2 }));

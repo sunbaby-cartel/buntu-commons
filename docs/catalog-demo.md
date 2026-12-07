@@ -15,6 +15,7 @@ Start the demo with an explicitly enabled **sample** administrator:
 
 ```bash
 BUNTU_DEMO_ENABLE_CATALOG=1 \
+BUNTU_DEMO_ENABLE_AVAILABILITY=1 \
 BUNTU_DEMO_ADMIN_EMAIL='judith@example.test' \
 BUNTU_DEMO_ADMIN_PASSWORD='demo administrator passphrase' \
 npm --prefix apps/api run demo:auth
@@ -52,9 +53,18 @@ curl -i http://127.0.0.1:3101/api/v1/resources \
   -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-Both requests should succeed. Requesting `/api/v1/resources/availability` returns
-HTTP 503 because booking-based availability is not implemented; it must not be
-treated as an indication that a resource is free. The queued event records do not
+Both requests should succeed. With the availability flag enabled, check the
+temporary snapshot with:
+
+```bash
+curl -i http://127.0.0.1:3101/api/v1/resources/availability \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+The draft availability route reads a temporary booking table that initially
+contains no bookings, so the desk should be `AVAILABLE`. There is no
+booking-creation API in the demo, so its results cannot be used to determine
+real-world availability. Without the flag, the route returns HTTP 503. The queued event records do not
 yet have a running delivery service. Press **Ctrl+C** in the server terminal to
 stop; all demo data is removed. For another port, set `BUNTU_DEMO_PORT` alongside
 the other environment variables and update the URLs.

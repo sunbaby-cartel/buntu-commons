@@ -17,7 +17,7 @@ export class SqlAccountStore implements AccountReader, LoginAccountReader, Membe
 
   async findByEmail(email: string): Promise<LoginAccount | null> {
     const result = await this.db.query<LoginAccount>(
-      'SELECT id, password_hash AS "passwordHash", active, auth_version AS "authVersion" FROM accounts WHERE email = $1', [email],
+      'SELECT id, display_name AS name, email, role, password_hash AS "passwordHash", active, auth_version AS "authVersion" FROM accounts WHERE email = $1', [email],
     );
     return result.rows[0] ?? null;
   }

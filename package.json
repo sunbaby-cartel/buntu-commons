@@ -6,7 +6,7 @@
   },
   "scripts": {
     "install:api": "npm --prefix apps/api ci",
-    "install:web": "npm --prefix apps/web ci",
+    "install:web": "npm --prefix apps/web ci --install-links",
     "dev:api": "npm --prefix apps/api run dev",
     "dev:web": "npm --prefix apps/web run dev",
     "build:api": "npm --prefix apps/api run build",

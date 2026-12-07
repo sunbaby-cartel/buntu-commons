@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { AuthResponse, UserDto } from "@buntu-commons/contracts";
+import type { AuthResponse, RegistrationResponseDto, UserDto } from "@buntu-commons/contracts";
 import { post, setAccessToken } from "../lib/api";
 
 const Auth = createContext<{
@@ -39,7 +39,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       password,
     });
-    if (!response.user) {
+    if (!response.user || typeof response.accessToken !== "string" || !response.accessToken ||
+        typeof response.user.id !== "string" || typeof response.user.name !== "string" || !response.user.name ||
+        typeof response.user.email !== "string" || !["MEMBER", "STAFF", "ADMIN"].includes(response.user.role) ||
+        response.user.active === false) {
       throw new Error(
         "Authentication is not available: the team API did not return account details.",
       );
@@ -49,18 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function register(name: string, email: string, password: string) {
-    const response = await post<AuthResponse>("/auth/register", {
+    await post<RegistrationResponseDto>("/auth/register", {
       name: name.trim(),
       email: email.trim(),
       password,
     });
-    if (!response.user) {
-      throw new Error(
-        "Registration is not available: the team API did not return account details.",
-      );
-    }
-    setAccessToken(response.accessToken);
-    setUser(response.user);
   }
 
   return (
