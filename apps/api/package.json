@@ -14,7 +14,8 @@
     "demo:auth": "npm run build && node scripts/demo-auth.mjs",
     "test": "npm run build && node --test test/*.test.cjs",
     "db:migrate": "prisma migrate deploy",
-    "seed": "node dist/seed.js"
+    "seed": "node dist/seed.js",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",
