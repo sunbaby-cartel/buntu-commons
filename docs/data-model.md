@@ -17,9 +17,9 @@ WsTicket, OutboxEvent and RuntimeAudit are infrastructure models. Audit actor/ta
 | Field          | Prisma/native type | Nullable | Keys / defaults / mapping                       |
 | -------------- | ------------------ | -------- | ----------------------------------------------- |
 | `id`           | `String`           | no       | `@id @default(uuid()) @db.Uuid`                 |
-| `name`         | `String`           | no       | ``                                              |
+| `name`         | `String`           | no       | —                                               |
 | `email`        | `String`           | no       | `@unique`                                       |
-| `passwordHash` | `String`           | no       | ``                                              |
+| `passwordHash` | `String`           | no       | —                                               |
 | `role`         | `AccountRole`      | no       | `@default(MEMBER)`                              |
 | `active`       | `Boolean`          | no       | `@default(true)`                                |
 | `authVersion`  | `Int`              | no       | `@default(0)`                                   |
@@ -31,8 +31,8 @@ WsTicket, OutboxEvent and RuntimeAudit are infrastructure models. Audit actor/ta
 | Field       | Prisma/native type | Nullable | Keys / defaults / mapping                       |
 | ----------- | ------------------ | -------- | ----------------------------------------------- |
 | `id`        | `String`           | no       | `@id @default(uuid()) @db.Uuid`                 |
-| `name`      | `String`           | no       | ``                                              |
-| `timezone`  | `String`           | no       | ``                                              |
+| `name`      | `String`           | no       | —                                               |
+| `timezone`  | `String`           | no       | —                                               |
 | `active`    | `Boolean`          | no       | `@default(true)`                                |
 | `createdAt` | `DateTime`         | no       | `@default(now()) @db.Timestamptz(3)`            |
 | `updatedAt` | `DateTime`         | no       | `@default(now()) @updatedAt @db.Timestamptz(3)` |
@@ -43,10 +43,10 @@ WsTicket, OutboxEvent and RuntimeAudit are infrastructure models. Audit actor/ta
 | ------------ | ------------------ | -------- | ----------------------------------------------- |
 | `id`         | `String`           | no       | `@id @default(uuid()) @db.Uuid`                 |
 | `locationId` | `String`           | no       | `@db.Uuid`                                      |
-| `name`       | `String`           | no       | ``                                              |
-| `type`       | `ResourceType`     | no       | ``                                              |
+| `name`       | `String`           | no       | —                                               |
+| `type`       | `ResourceType`     | no       | —                                               |
 | `capacity`   | `Int`              | no       | `@default(1)`                                   |
-| `amenities`  | `String[]`         | no       | ``                                              |
+| `amenities`  | `String[]`         | no       | —                                               |
 | `status`     | `ResourceStatus`   | no       | `@default(ACTIVE)`                              |
 | `version`    | `Int`              | no       | `@default(0)`                                   |
 | `createdAt`  | `DateTime`         | no       | `@default(now()) @db.Timestamptz(3)`            |
@@ -90,11 +90,11 @@ Model attributes: `@@index([bookingId])`.
 | Field           | Prisma/native type | Nullable | Keys / defaults / mapping            |
 | --------------- | ------------------ | -------- | ------------------------------------ |
 | `id`            | `String`           | no       | `@id @default(uuid()) @db.Uuid`      |
-| `payload`       | `Json`             | no       | ``                                   |
+| `payload`       | `Json`             | no       | —                                    |
 | `attempts`      | `Int`              | no       | `@default(0)`                        |
 | `nextAttemptAt` | `DateTime`         | no       | `@default(now()) @db.Timestamptz(3)` |
 | `deliveredAt`   | `DateTime?`        | yes      | `@db.Timestamptz(3)`                 |
-| `lastError`     | `String?`          | yes      | ``                                   |
+| `lastError`     | `String?`          | yes      | —                                    |
 | `createdAt`     | `DateTime`         | no       | `@default(now()) @db.Timestamptz(3)` |
 
 Model attributes: `@@index([deliveredAt, nextAttemptAt])`.
@@ -116,7 +116,7 @@ Model attributes: `@@index([deliveredAt, nextAttemptAt])`.
 | `id`        | `String`           | no       | `@id @default(uuid()) @db.Uuid`      |
 | `actorId`   | `String`           | no       | `@db.Uuid`                           |
 | `targetId`  | `String`           | no       | `@db.Uuid`                           |
-| `action`    | `String`           | no       | ``                                   |
+| `action`    | `String`           | no       | —                                    |
 | `metadata`  | `Json`             | no       | `@default("{}")`                     |
 | `createdAt` | `DateTime`         | no       | `@default(now()) @db.Timestamptz(3)` |
 

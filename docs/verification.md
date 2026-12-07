@@ -9,8 +9,8 @@ Machine-readable, sanitized evidence: [verification-evidence.json](verification-
 | `npm test` → API                                                                     | 53 passed, 0 failed                                                        |
 | `npm test` → frontend                                                                | 20 passed                                                                  |
 | `npm test` → Rust integration boundary                                               | 4 passed; other Cargo targets contain zero tests                           |
-| `npm test` → tooling/docs/config                                                     | 3 passed                                                                   |
-| Combined automated tests                                                             | 80 passed                                                                  |
+| `npm test` → tooling/docs/config                                                     | 6 passed                                                                   |
+| Combined automated tests                                                             | 83 passed                                                                  |
 | `npm run build`                                                                      | API/contracts, frontend and Rust build exited 0                            |
 | `cargo clippy --manifest-path apps/realtime/Cargo.toml --all-targets -- -D warnings` | Exited 0                                                                   |
 | Root/API/web `npm audit --json`                                                      | Zero known vulnerabilities at this checkpoint                              |
