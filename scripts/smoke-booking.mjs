@@ -1,3 +1,4 @@
+import { collectBookingCreates } from "./booking-outcomes.mjs";
 import { runSmoke } from "./smoke.mjs";
 import WebSocket from "ws";
 const api = (
@@ -71,6 +72,7 @@ async function main() {
     });
     return events;
   }
+  const createdIds = new Set();
   let bookingId,
     finished = false;
   try {
@@ -83,10 +85,13 @@ async function main() {
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
     };
-    const results = await Promise.all([
-      request("/bookings", member.accessToken, body),
-      request("/bookings", member.accessToken, body),
-    ]);
+    const results = await collectBookingCreates(
+      [
+        request("/bookings", member.accessToken, body),
+        request("/bookings", member.accessToken, body),
+      ],
+      createdIds,
+    );
     const created = results.find((r) => r.status === 201);
     bookingId = created?.data.id;
     if (JSON.stringify(results.map((x) => x.status).sort()) !== "[201,409]")
@@ -194,17 +199,24 @@ async function main() {
     );
   } finally {
     for (const ws of sockets) ws.close();
-    if (bookingId && !finished) {
-      const result = await request(
-        "/bookings/" + bookingId + "/cancel",
-        staff.accessToken,
-        {},
-      );
-      if (result.status !== 200)
-        console.error(
-          "Synthetic booking cleanup needs review; no broad reset attempted",
-        );
-    }
+    if (!finished)
+      for (const id of createdIds) {
+        try {
+          const result = await request(
+            "/bookings/" + id + "/cancel",
+            staff.accessToken,
+            {},
+          );
+          if (result.status !== 200)
+            console.error(
+              "Synthetic booking cleanup needs review; no broad reset attempted",
+            );
+        } catch {
+          console.error(
+            "Synthetic booking cleanup request failed; no broad reset attempted",
+          );
+        }
+      }
   }
 }
 main().catch((e) => {
