@@ -13,12 +13,17 @@ A coworking and learning-hub capstone: members reserve desks/rooms, staff verify
 | Rust realtime health | https://buntu-commons-realtime.onrender.com/health/live |
 | Authenticated WebSocket | `wss://buntu-commons-realtime.onrender.com/ws` |
 
-Current offline acceptance: **100/100 tests passed** (66 API, 20 frontend, 5 Rust, 9 tooling); frontend build and strict Clippy passed.
+Current offline acceptance: **103/103 tests passed** (66 API, 23 frontend, 5 Rust, 9 tooling); frontend build and strict Clippy passed.
 
 Verified on 7 December 2026 against application source `449e5c469e1efc8f5af5513c86b74c9431a9b8db`: the public production TypeScript e2e flow passed all six reported tests (parent plus five focused subtests), exercising the real Supabase-backed booking lifecycle and two authenticated WebSocket clients. WebSocket connections require a single-use API-issued ticket; opening the URL without authentication is not an acceptance test.
 
 **Demo hosting limit:** the Render instance uses Free compute, not an always-on paid instance. It can sleep after 15 minutes without inbound traffic and take about a minute to wake. Open its health URL before demonstrating realtime behavior. Data remains in Supabase; bookings are not stored in the container filesystem. See [deployment details](DEPLOYMENT.md).
 
+
+
+### Browser branding
+
+The frontend now reuses the existing green **b.** mark as its browser favicon: a self-contained [SVG](apps/web/public/buntu-commons-icon.svg), a [16/32/48px ICO fallback](apps/web/public/favicon.ico), and a [180px touch icon](apps/web/public/apple-touch-icon.png). Vite copies these assets into the production build; no runtime font or image service is required. All application routes share the icon declarations in `apps/web/index.html`. Three regressions check the markup and real icon formats. If an already-open browser tab retains the old empty icon, hard-refresh or reopen the application.
 
 ## Integration status — 7 December 2026
 
@@ -31,7 +36,7 @@ Verified on 7 December 2026 against application source `449e5c469e1efc8f5af5513c
 | Independent review     | No Critical/Important blockers; one Minor smoke cleanup issue fixed with regression tests and hosted rerun                           |
 | Deployment             | No frontend/API/WSS production deployment performed or verified; Vercel frontend configuration is preparation only                   |
 
-Working branch: **`Kennedy/Realtime-and-live-board-lead`**. Changes are published on the development branch for team review before integration into `main`.
+Working branch: **`main`**. [PR #8](https://github.com/sunbaby-cartel/buntu-commons/pull/8) has been merged; `main` now contains the integrated application and submission documentation.
 
 ![Buntu Commons desktop live board showing only synthetic Supabase demo spaces](docs/images/desktop-board.png)
 
@@ -173,7 +178,7 @@ docs/                           # All guides, learning records and screenshots
 
 Team-confirmed GitHub collaborators: [@mayriah](https://github.com/mayriah), [@Ndolo-Awuor](https://github.com/Ndolo-Awuor), [@rozzie01](https://github.com/rozzie01), [@xo-slu19](https://github.com/xo-slu19), [@thequietenso](https://github.com/thequietenso).
 
-Keep feature work scoped, coordinate shared contracts, run owned tests plus the integration checks, and use several focused commits. Do not overwrite another person's implementation merely to match an earlier reference tree. Never commit `.env`, database URLs, generated passwords, runtime logs or dependencies. Group-main integration remains a separate review decision.
+Keep feature work scoped, coordinate shared contracts, run owned tests plus the integration checks, and use several focused commits. Do not overwrite another person's implementation merely to match an earlier reference tree. Never commit `.env`, database URLs, generated passwords, runtime logs or dependencies. PR #8 is merged into `main`; keep future changes scoped and reviewed.
 
 ## Hosting and remaining boundaries
 

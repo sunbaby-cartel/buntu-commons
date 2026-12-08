@@ -38,7 +38,7 @@ I implemented the database and booking lifecycle contribution in PR #7. I added 
 
 ### Individual contribution statement
 
-I added the original Rust realtime service, authenticated event intake and first-frame-ticket WebSocket flow, the live board and reconnecting browser client, and Rust security tests. I documented team roles and handoffs. My open integration PR restores missing Cargo/contracts artifacts and connects the existing team security, catalog and booking code through runtime adapters, migrations and the outbox delivery worker. I added guarded demo seeding, coordinated development and smoke tooling, frontend API/deployment configuration, documentation and runtime regression tests. This integration preserves Yvonne’s API work, Rozzie’s booking/database work, Mariah’s frontend work and Swalha’s QA contributions; PR #8 is not yet merged and configuration alone is not deployment.
+I added the original Rust realtime service, authenticated event intake and first-frame-ticket WebSocket flow, the live board and reconnecting browser client, and Rust security tests. I documented team roles and handoffs. My integration PR restores missing Cargo/contracts artifacts and connects the existing team security, catalog and booking code through runtime adapters, migrations and the outbox delivery worker. I added guarded demo seeding, coordinated development and smoke tooling, frontend API/deployment configuration, documentation and runtime regression tests. This integration preserves Yvonne’s API work, Rozzie’s booking/database work, Mariah’s frontend work and Swalha’s QA contributions; PR #8 is not yet merged and configuration alone is not deployment.
 
 **Evidence:** [PR #1](https://github.com/sunbaby-cartel/buntu-commons/pull/1), [PR #3](https://github.com/sunbaby-cartel/buntu-commons/pull/3), [PR #8](https://github.com/sunbaby-cartel/buntu-commons/pull/8).
 
@@ -54,7 +54,7 @@ I contributed integration and acceptance-test artifacts covering API roles and b
 
 ## Shared implementation and attribution
 
-Mariah introduced the staff/admin screens and component tests; Swalha contributed acceptance-test/documentation artifacts and coordinates their presentation. PR #6 was opened by Swalha but contains Yvonne-authored implementation, so opening the pull request is distinguished from writing its commits. Kennedy’s integration preserves the original security, booking and frontend contributions. PR #8 remains the integration review branch; this report does not assert that it was merged into main.
+Mariah introduced the staff/admin screens and component tests; Swalha contributed acceptance-test/documentation artifacts and coordinates their presentation. PR #6 was opened by Swalha but contains Yvonne-authored implementation, so opening the pull request is distinguished from writing its commits. Kennedy’s integration preserves the original security, booking and frontend contributions. PR #8 has been merged into `main`; the integrated application and follow-up browser-branding work are now maintained there.
 
 ## Individual submission
 

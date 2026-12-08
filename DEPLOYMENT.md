@@ -7,7 +7,7 @@
 - **realtime / `apps/realtime`:** Rust/Axum and the standalone Node outbox worker share one Render Free Docker web service — https://buntu-commons-realtime.onrender.com.
 - **database:** the existing Supabase PostgreSQL database, verified TLS and the additive runtime migration. No database reset or replacement was performed.
 
-The rubric's `api/` and `client/` are `apps/api/` and `apps/web/` in this monorepo. Source is on `Kennedy/Realtime-and-live-board-lead`; PR #8 remains open for team review. Deployment did not merge or rewrite main.
+The rubric's `api/` and `client/` are `apps/api/` and `apps/web/` in this monorepo. Current source is on `main`, following the completed merge of PR #8. The initial production deployment used `Kennedy/Realtime-and-live-board-lead`; the favicon frontend update is published from `main`. The initial Render service remains manually deployed with Auto-Deploy Off.
 
 ## Frontend deployment steps
 
